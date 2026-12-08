@@ -111,12 +111,13 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .tools.exbar,#mtools{position:static}
 .pbox.qrbox{text-align:center;border-top-color:var(--ind)}.qrimg{width:min(72vw,300px);margin:6px auto 4px}.qrimg svg{width:100%;height:auto;display:block}.qru{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
 .exrow{flex-wrap:wrap;gap:10px}
-#prt{display:none}
-@media print{@page{size:A4 portrait;margin:10mm}body>*:not(#prt){display:none!important}#prt{display:block!important;color:#000;font:11px/1.45 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#prt{display:none;color:#000;font:11px/1.45 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#prt.rd{display:block;position:fixed;left:-10000px;top:0;width:794px;background:#fff;padding:38px 38px 30px}
+@media print{@page{size:A4 portrait;margin:10mm}body>*:not(#prt){display:none!important}#prt{display:block!important;position:static;width:auto;padding:0}}
 #prt h1{font-size:20px;margin:0 0 6px}#prt .pm{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:4px}#prt .pm i{display:inline-block;width:46mm;border-bottom:1px solid #000;height:1em}#prt .pm i.s{width:24mm}
 #prt .ps{margin:4px 0 6px}#prt img{width:100%;display:block;border:1px solid #ccc}#prt .pl{font-size:9.5px;color:#444;margin:3px 0 6px}
 #prt .pc{display:grid;grid-template-columns:1fr 1fr;gap:6mm}#prt h2{font-size:12px;margin:6px 0 3px;border-bottom:1.5px solid #1f3c88;color:#1f3c88}#prt table{width:100%;border-collapse:collapse}#prt td{border:1px solid #bbb;padding:2px 5px;font-size:10px}#prt td:last-child{text-align:right;white-space:nowrap;width:3.5em}
-#prt .pbx{border:1px solid #888;height:28mm}#prt .psg{margin-top:4mm;text-align:right}#prt .psg i{display:inline-block;width:40mm;border-bottom:1px solid #000;height:1em}#prt p{margin:0}}
+#prt .pbx{border:1px solid #888;height:28mm}#prt .psg{margin-top:4mm;text-align:right}#prt .psg i{display:inline-block;width:40mm;border-bottom:1px solid #000;height:1em}#prt p{margin:0}
 @media (orientation:landscape) and (max-height:520px){
  main{padding-top:14px}h2{font-size:26px}.lead{margin-bottom:12px}
  .tile{min-height:118px;padding:14px 16px}.tile b{font-size:24px}.tile .big{font-size:32px}.tile svg{width:80px}.tile.mat{min-height:80px}
@@ -326,7 +327,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.08-29</p>`}
+ <p class="ver">バージョン 2026.12.08-30</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -657,7 +658,21 @@ async function doPrint(){const mpe=document.getElementById('mp');if(!mpe)return;
  let p=document.getElementById('prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=printSheet(img);
  await new Promise(r=>{const i=p.querySelector('img');if(i.complete)r();else{i.onload=r;i.onerror=r}});
  if(window.claude){const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pbox qrbox"><h3>このページでは印刷できません</h3><p>印刷・PDF保存は、公開版アプリ（ホーム画面のアイコン）の疾患マップから行ってください。下の画像は長押しで保存できます。</p><img src="${img}" style="width:100%;border-radius:8px;border:1px solid var(--line)" alt="疾患マップ"><button class="addb" data-qx="1" style="margin-top:12px">閉じる</button></div>`;document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-qx]'))ov.remove()});return}
- try{window.print()}catch(e){toast('印刷を開けませんでした')}}
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+ if(ios&&standalone){makePDF();return}
+ try{window.print()}catch(e){makePDF()}}
+const loadJS=src=>new Promise((ok,ng)=>{if(document.querySelector(`script[src="${src}"]`)){ok();return}const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=ng;document.head.appendChild(sc)});
+async function makePDF(){const ov=document.createElement('div');ov.className='pov';ov.innerHTML='<div class="pbox qrbox"><h3>PDFを作成中…</h3><p>数秒お待ちください。</p></div>';document.body.appendChild(ov);
+ const p=document.getElementById('prt');
+ try{await loadJS('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  p.classList.add('rd');await new Promise(r=>setTimeout(r,120));const cv=await html2canvas(p,{scale:2,backgroundColor:'#ffffff',useCORS:true});p.classList.remove('rd');
+  const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'}),pw=210,ph=297,ih=cv.height*pw/cv.width;let y=0;const im=cv.toDataURL('image/jpeg',.92);
+  pdf.addImage(im,'JPEG',0,0,pw,ih);while(ih-(y+=ph)>1){pdf.addPage();pdf.addImage(im,'JPEG',0,-y,pw,ih)}
+  const name=(mEx?'疾患マップ_全体_':'疾患マップ_提出用_')+today()+'.pdf',blob=pdf.output('blob'),file=new File([blob],name,{type:'application/pdf'});
+  const canShare=navigator.canShare&&navigator.canShare({files:[file]});
+  ov.innerHTML=`<div class="pbox qrbox"><h3>PDFができました</h3><p>${canShare?'「共有」を押して、<b>プリント</b>（印刷）や<b>"ファイル"に保存</b>、メールなどを選んでください。':'下のボタンでPDFを開き、共有ボタンから印刷や保存をしてください。'}</p><img src="${im}" style="width:100%;border:1px solid var(--line);border-radius:6px;margin:6px 0 12px" alt="PDFのプレビュー"><div class="bkb" style="justify-content:center">${canShare?'<button class="addb" data-ps="1">共有（印刷・保存）</button>':`<a class="addb" style="display:inline-flex;align-items:center;justify-content:center;padding:0 20px;text-decoration:none" href="${URL.createObjectURL(blob)}" target="_blank" rel="noopener">PDFを開く</a>`}<button class="chip" data-qx="1">閉じる</button></div></div>`;
+  ov.addEventListener('click',async e=>{if(e.target.closest('[data-qx]')||e.target===ov){ov.remove();return}if(e.target.closest('[data-ps]')){try{await navigator.share({files:[file],title:name})}catch(er){if(er&&er.name!=='AbortError')toast('共有できませんでした')}}})
+ }catch(e){p.classList.remove('rd');ov.innerHTML='<div class="pbox qrbox"><h3>PDFを作れませんでした</h3><p>電波のよい場所でもう一度お試しください。</p><button class="addb" data-qx="1">閉じる</button></div>';ov.addEventListener('click',e=>{if(e.target.closest('[data-qx]'))ov.remove()})}}
 function layoutMap(){const mp=document.getElementById('mp'),svg=document.getElementById('ml');if(!mp||!svg)return;
  const W=mp.clientWidth,H=mp.clientHeight,P=8;
  const it=[...mp.querySelectorAll('.pt')].map((e,i)=>{const d=e.dataset.pt,ax=P+(.03+sc(d,'urg')*.94)*(W-2*P),ay=P+(.97-sc(d,'freq')*.94)*(H-2*P),w=e.offsetWidth,h=e.offsetHeight;
