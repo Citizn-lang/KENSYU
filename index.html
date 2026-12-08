@@ -106,6 +106,7 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 @media(max-width:600px){.top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sync{font-size:11px}}
 .dbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}.backbtn{min-height:50px;padding:0 26px;font-size:16px}.dnote{text-align:center;margin-top:8px}
 .donebtn{min-width:200px;padding:0 28px;background:var(--ind)}.donebtn.sm{min-width:0;min-height:44px;font-size:15px;padding:0 18px}
+#ttl{cursor:default;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .pbox.qrbox{text-align:center;border-top-color:var(--ind)}.qrimg{width:min(72vw,300px);margin:6px auto 4px}.qrimg svg{width:100%;height:auto;display:block}.qru{font-size:13px;color:var(--sub);overflow-wrap:anywhere}
 .exrow{flex-wrap:wrap;gap:10px}
 .pov{position:fixed;inset:0;z-index:40;background:rgba(10,16,30,.5);display:grid;place-items:center;padding:16px}
@@ -285,7 +286,7 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 let S={endo:[],dx:{},tx:{},notes:{},cc:{},ccn:{},map:{}},kind='up',curCC=null,from='dx',prev=null,ref=null,ttimer;
 const app=document.getElementById('app'),sync=document.getElementById('sync');
 const LS='gi-log-v1';
-let hadLocal=false,cloud=null;try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.endo){S=v;hadLocal=true}}catch(e){}
+let hadLocal=false,cloud=null,admin=false;try{admin=localStorage.getItem('gi-admin')==='1'}catch(e){}try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.endo){S=v;hadLocal=true}}catch(e){}
 S.notes=S.notes||{};S.cc=S.cc||{};S.ccn=S.ccn||{};S.map=S.map||{};
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('この端末に保存できませんでした。バックアップを取ってください')}}
 let busy=false,again=false;
@@ -305,7 +306,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  <div class="sum"><div><span>上部 自分で施行</span><strong>${cnt('up','self')}</strong></div><div><span>下部 自分で施行</span><strong>${cnt('lo','self')}</strong></div><div><span>疾患 経験例数</span><strong>${Object.values(S.dx).reduce((x,y)=>x+y,0)}</strong></div><div><span>治療 経験例数</span><strong>${Object.values(S.tx).reduce((x,y)=>x+y,0)}</strong></div></div>
  <button class="tile mat" data-go="matome">${icon('<rect x="12" y="12" width="32" height="32" rx="6"/><rect x="56" y="12" width="32" height="32" rx="6"/><rect x="12" y="56" width="76" height="32" rx="6"/>')}<b>まとめ</b><span><small>疾患マップ ・ 主訴まとめ</small></span></button>
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
- <div class="exrow"><button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button><button class="chip" data-qr="1">このアプリを紹介（QRコード）</button></div>
+ <div class="exrow"><button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
@@ -553,6 +554,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){l
   change(()=>{S.abx=S.abx||[];S.abx.push(e);S.tx.abx=(S.tx.abx||0)+1},'抗菌薬治療：症例を追加しました')}
  else if(t.dataset.abdel){const i=+t.dataset.abdel;change(()=>{S.abx.splice(i,1);S.tx.abx=Math.max(0,(S.tx.abx||0)-1)},'症例を削除しました')}
  else if(t.dataset.stamp){const ta=document.getElementById('txn');if(ta){const d=today().replace(/-/g,'/'),pre=ta.value&&!ta.value.endsWith('\n')?'\n':'';ta.value+=pre+(ta.value?'\n':'')+'【'+d+'】';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}}});
+let tt=[];document.getElementById('ttl').addEventListener('click',()=>{const n=Date.now();tt=tt.filter(x=>n-x<3000);tt.push(n);if(tt.length>=5){tt=[];admin=!admin;try{admin?localStorage.setItem('gi-admin','1'):localStorage.removeItem('gi-admin')}catch(e){}render();toast(admin?'指導医モード：QRコードボタンを表示しました':'指導医モードを解除しました')}});
 document.getElementById('back').onclick=()=>{const v=location.hash.slice(1);location.hash=v==='notes'?'dx':H2T[v]?'tx':H2ID[v]?from:(v==='map'||v==='cc')?'matome':''};
 const DEFS={ge:[.45,.05,.2,.45,.8],ileus:[.6,0,.6,.2,.7],inf:[.45,.25,.3,.6,.8],isch:[.6,.55,.4,.25,.85],divi:[.6,.05,.4,.7,.7],rect:[.1,.75,.5,.1,.6],
  ulc:[.35,.8,.85,.05,.8],ev:[.1,.95,.95,.05,.95],divb:[.05,.8,.6,.05,.85],ac_e:[.15,.15,.3,.05,.1],ac_g:[.3,.3,.3,.05,.1],ac_c:[.25,.35,.3,.05,.1],
