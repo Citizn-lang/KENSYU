@@ -325,7 +325,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.08-27</p>`}
+ <p class="ver">バージョン 2026.12.08-28</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -616,7 +616,7 @@ function mapPage(){const ds=Object.keys(FREQ).filter(d=>ALL[d]&&(mEx||(S.dx[d]||
  ${ds.map(d=>{const c=S.dx[d]||0;return `<div class="pt ${bl(d)}${c?' fill':hasNote(d)?' pale':''}${mSel===d?' on':''}" data-pt="${d}"><s></s>${esc(ALL[d])}${c?`<em>${c}</em>`:''}</div>`}).join('')}
  ${n||mEx?'':`<div class="mempty"><p>まだマップに出ている疾患がありません。</p><p>診断で疾患の例数を追加すると、ここに自動で出てきます。</p><button class="chip" data-go="dx">診断を開く</button></div>`}</div>
  <div class="xlab"><span>低い</span><b>緊急性 →</b><span>超緊急</span></div></div>
- <div class="exrow">${mEx?'<button class="chip" data-mex="0">自分のマップに戻る</button>':'<button class="chip" data-mex="1">例を確認する</button><button class="chip big" data-print="1">印刷・PDFで保存（提出用）</button>'}</div>
+ <div class="exrow">${mEx?'<button class="chip" data-mex="0">自分のマップに戻る</button><button class="chip big" data-print="1">この例を印刷・PDFで保存</button>':'<button class="chip" data-mex="1">例を確認する</button><button class="chip big" data-print="1">印刷・PDFで保存（提出用）</button>'}</div>
  <p class="note">位置は典型例を目安にした、だいたいの頻度・緊急性です。重ならないように自動で並べ、ずれた札は細い線で本来の位置とつないでいます。赤は出血系、紫はIBD、緑はそれ以外。濃く塗られた疾患は経験済み（数字は例数）、淡く塗られた疾患は経験はないがメモを書いた疾患です。</p>`}
 function mtools(){if(!mSel)return '<span>疾患をタップすると、その疾患のメモ（主訴・検査所見・治療法）が開きます。</span>';
  return `<b>${esc(ALL[mSel])}</b><span style="flex:1 1 140px">頻度 ${ten(sc(mSel,'freq'))} ・ 緊急性 ${ten(sc(mSel,'urg'))}（10段階）</span><button data-mt="open" class="pri">詳細を開く</button><button data-mt="none">選択解除</button>`}
@@ -633,14 +633,18 @@ function mapPNG(){if(!lastL)return null;const {W,H,it}=lastL,L=70,T=20,B=56,R=20
  c.strokeStyle='rgba(90,101,128,.45)';c.lineWidth=2;c.beginPath();c.moveTo(W/2,0);c.lineTo(W/2,H);c.moveTo(0,H/2);c.lineTo(W,H/2);c.stroke();c.strokeStyle='#dfe4ef';c.lineWidth=1;c.strokeRect(.5,.5,W-1,H-1);
  c.font=`700 13px ${FF}`;c.fillStyle='#5a6580';c.textBaseline='top';c.textAlign='left';c.fillText('よくある・待てる',8,6);c.textAlign='right';c.fillText('よくある・緊急',W-8,6);c.textBaseline='bottom';c.textAlign='left';c.fillText('稀・待てる',8,H-6);c.fillStyle='#d23b26';c.textAlign='right';c.fillText('稀だが緊急',W-8,H-6);
  it.forEach(o=>{const col=PC[o.k];if(o.cls!=='n'){const nx=Math.max(o.x,Math.min(o.ax,o.x+o.w)),ny=Math.max(o.y,Math.min(o.ay,o.y+o.h));if(Math.hypot(nx-o.ax,ny-o.ay)>5){c.strokeStyle=col;c.globalAlpha=.6;c.lineWidth=1.2;c.beginPath();c.moveTo(o.ax,o.ay);c.lineTo(nx,ny);c.stroke();c.globalAlpha=1}c.fillStyle=col;c.beginPath();c.arc(o.ax,o.ay,3.5,0,7);c.fill()}});
- it.forEach(o=>{const col=PC[o.k],fs=o.fs;c.globalAlpha=o.cls==='n'?.35:1;rr(c,o.x,o.y,o.w,o.h,o.h/2);c.fillStyle=o.cls==='f'?col:o.cls==='p'?mix(col,.18):'#fff';c.fill();c.lineWidth=2;c.strokeStyle=o.cls==='n'?'#9aa3b5':col;c.stroke();
+ it.forEach(o=>{const col=PC[o.k],fs=o.fs;c.globalAlpha=o.cls==='n'?.6:1;rr(c,o.x,o.y,o.w,o.h,o.h/2);c.fillStyle=o.cls==='f'?col:o.cls==='p'?mix(col,.18):'#fff';c.fill();c.lineWidth=2;c.strokeStyle=o.cls==='n'?'#9aa3b5':col;c.stroke();
   const pad=o.h*.42;c.fillStyle=o.cls==='f'?'#fff':o.cls==='n'?'#9aa3b5':col;c.beginPath();c.arc(o.x+pad,o.y+o.h/2,fs*.36,0,7);c.fill();
   c.font=`${o.cls==='f'?900:700} ${fs}px ${FF}`;c.textAlign='left';c.textBaseline='middle';c.fillStyle=o.cls==='f'?'#fff':'#14203a';c.fillText(o.t,o.x+pad+fs*.6,o.y+o.h/2+1);
   if(o.n){const tw=c.measureText(o.t).width,bx=o.x+pad+fs*.6+tw+5,bw=c.measureText(String(o.n)).width+10;rr(c,bx,o.y+o.h/2-fs*.6,bw,fs*1.2,fs*.6);c.fillStyle=o.cls==='f'?'#fff':'#d23b26';c.fill();c.fillStyle=o.cls==='f'?col:'#fff';c.font=`900 ${fs*.85}px ${FF}`;c.fillText(String(o.n),bx+5,o.y+o.h/2+1)}c.globalAlpha=1});
  c.restore();c.fillStyle='#14203a';c.font=`900 16px ${FF}`;c.textAlign='center';c.textBaseline='middle';c.fillText('緊急性 →',L+W/2,T+H+26);c.font=`700 13px ${FF}`;c.fillStyle='#5a6580';c.textAlign='left';c.fillText('低い',L,T+H+26);c.textAlign='right';c.fillText('超緊急',L+W,T+H+26);
  c.save();c.translate(26,T+H/2);c.rotate(-Math.PI/2);c.fillStyle='#14203a';c.font=`900 16px ${FF}`;c.textAlign='center';c.fillText('頻度 →',0,0);c.font=`700 13px ${FF}`;c.fillStyle='#5a6580';c.textAlign='left';c.fillText('稀',-H/2,0);c.textAlign='right';c.fillText('common',H/2,0);c.restore();
  return cv.toDataURL('image/png')}
-function printSheet(img){const ex=Object.keys(FREQ).filter(d=>ALL[d]&&S.dx[d]>0),st=Object.keys(FREQ).filter(d=>ALL[d]&&!(S.dx[d]>0)&&hasNote(d)),tot=ex.reduce((a,d)=>a+S.dx[d],0);
+function printSheet(img){if(mEx){const ex=Object.keys(FREQ).filter(d=>ALL[d]&&S.dx[d]>0),st=Object.keys(FREQ).filter(d=>ALL[d]&&!(S.dx[d]>0)&&hasNote(d));
+ return `<h1>消化器 疾患マップ（全疾患・経験状況つき）</h1><div class="pm"><span>氏名：<i></i></span><span>出力日：${esc(today())}</span></div>
+ <div class="ps"><b>全 ${Object.keys(FREQ).filter(d=>ALL[d]).length} 疾患中、担当 ${ex.length} 疾患</b> ・ 勉強のみ ${st.length} 疾患 ・ 未経験 ${Object.keys(FREQ).filter(d=>ALL[d]).length-ex.length-st.length} 疾患</div>
+ <img src="${img}" alt="疾患マップ"><p class="pl">赤枠＝出血系　紫枠＝IBD　緑枠＝それ以外 ／ 濃い色＝担当症例（数字は例数）　淡い色＝勉強のみ　薄い灰色＝まだ経験していない疾患</p><p class="pl">位置は典型例を目安にした、だいたいの頻度・緊急性です。</p>`}
+const ex=Object.keys(FREQ).filter(d=>ALL[d]&&S.dx[d]>0),st=Object.keys(FREQ).filter(d=>ALL[d]&&!(S.dx[d]>0)&&hasNote(d)),tot=ex.reduce((a,d)=>a+S.dx[d],0);
  const grp={};ex.forEach(d=>{(grp[GRP[d]]=grp[GRP[d]]||[]).push(d)});const tx=Object.keys(S.tx).filter(k=>S.tx[k]>0&&ALL[k]);
  return `<h1>消化器研修 経験疾患マップ</h1><div class="pm"><span>氏名：<i></i></span><span>研修期間：<i class="s"></i> 〜 <i class="s"></i></span><span>出力日：${esc(today())}</span></div>
  <div class="ps"><b>経験疾患 ${ex.length}</b>（計 ${tot}例） ・ 勉強のみ ${st.length} ・ 内視鏡 上部 施行${cnt('up','self')}/見学${cnt('up','obs')} ・ 下部 施行${cnt('lo','self')}/見学${cnt('lo','obs')}</div>
@@ -648,7 +652,7 @@ function printSheet(img){const ex=Object.keys(FREQ).filter(d=>ALL[d]&&S.dx[d]>0)
  <div class="pc"><div><h2>担当した疾患</h2>${ex.length?`<table>${Object.entries(grp).map(([g,ds])=>ds.map((d,i)=>`<tr>${i?'':`<td rowspan="${ds.length}">${esc(g)}</td>`}<td>${esc(ALL[d])}</td><td>${S.dx[d]}例</td></tr>`).join('')).join('')}</table>`:'<p>なし</p>'}</div>
  <div><h2>経験した治療・処置</h2>${tx.length?`<table>${tx.map(k=>`<tr><td>${esc(ALL[k])}</td><td>${S.tx[k]}例</td></tr>`).join('')}</table>`:'<p>なし</p>'}<h2>勉強した疾患</h2><p>${st.length?st.map(d=>esc(ALL[d])).join('、'):'なし'}</p>
  <h2>指導医コメント</h2><div class="pbx"></div><div class="psg">指導医サイン：<i></i></div></div></div>`}
-async function doPrint(){const mpe=document.getElementById('mp');if(!mpe)return;const old=mpe.getAttribute('style')||'';mapRO.disconnect();mpe.setAttribute('style','width:760px;height:520px;aspect-ratio:auto;max-height:none;min-height:0;flex:none');layoutMap();const img=mapPNG();mpe.setAttribute('style',old);layoutMap();mapRO.observe(mpe);if(!img){toast('マップに疾患がありません');return}
+async function doPrint(){const mpe=document.getElementById('mp');if(!mpe)return;const old=mpe.getAttribute('style')||'';mapRO.disconnect();mpe.setAttribute('style',mEx?'width:820px;height:660px;aspect-ratio:auto;max-height:none;min-height:0;flex:none':'width:760px;height:520px;aspect-ratio:auto;max-height:none;min-height:0;flex:none');layoutMap();const img=mapPNG();mpe.setAttribute('style',old);layoutMap();mapRO.observe(mpe);if(!img){toast('マップに疾患がありません');return}
  let p=document.getElementById('prt');if(!p){p=document.createElement('div');p.id='prt';document.body.appendChild(p)}p.innerHTML=printSheet(img);
  await new Promise(r=>{const i=p.querySelector('img');if(i.complete)r();else{i.onload=r;i.onerror=r}});
  if(window.claude){const ov=document.createElement('div');ov.className='pov';ov.innerHTML=`<div class="pbox qrbox"><h3>このページでは印刷できません</h3><p>印刷・PDF保存は、公開版アプリ（ホーム画面のアイコン）の疾患マップから行ってください。下の画像は長押しで保存できます。</p><img src="${img}" style="width:100%;border-radius:8px;border:1px solid var(--line)" alt="疾患マップ"><button class="addb" data-qx="1" style="margin-top:12px">閉じる</button></div>`;document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-qx]'))ov.remove()});return}
@@ -688,7 +692,7 @@ addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;d.el.cl
 addEventListener('pointercancel',()=>{if(drag){drag.el.classList.remove('drag');drag=null;render()}});
 addEventListener('hashchange',()=>{render();scrollTo(0,0)});
 render();
-sync.textContent='🔒 端末内に保存';
+sync.textContent='🔒 記録はこのスマホだけ';
 (async()=>{try{if(!window.claude)return;const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
  const r=db.collection('data/users/'+id).doc('log');const snap=await r.get();const d=snap&&snap.exists?snap.data():null;
  if(d&&Array.isArray(d.endo)){cloud={ref:r,data:JSON.parse(JSON.stringify(d))};if(!location.hash.slice(1))render()}}catch(e){}})();
