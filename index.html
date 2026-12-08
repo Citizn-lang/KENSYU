@@ -97,6 +97,7 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .er p{margin:4px 0 2px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.er .eedit{margin:8px 0 6px}
 .bk{margin-bottom:14px;display:grid;gap:10px}.bk h3{margin:0;font-size:18px}.bkb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bkb .tile.big2{background:#0f5f6e;min-height:170px}.tile.sub2{background:var(--card);color:var(--ink);box-shadow:none;border:1.5px solid var(--line);min-height:110px}.tile.sub2 svg{opacity:.12}.tile.sub2 svg path,.tile.sub2 svg circle{stroke:var(--ink)}
 .cloudb{display:grid;gap:8px;margin-top:14px;background:light-dark(#fff6d6,#3a3418)}.cloudb span{font-size:14px}
+.ver{font-size:11px;color:var(--sub);text-align:center;margin:12px 0 0;opacity:.7}
 .priv{font-size:13px;color:var(--sub);margin:14px 0 0;line-height:1.6}
 .donebtn{display:grid;place-items:center;line-height:1.25;padding:8px 20px!important}.donebtn small{font-size:12px;font-weight:500;opacity:.85}
 .donebtn.study{background:#0f766e}
@@ -323,7 +324,8 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  <button class="tile mat" data-go="matome">${icon('<rect x="12" y="12" width="32" height="32" rx="6"/><rect x="56" y="12" width="32" height="32" rx="6"/><rect x="12" y="56" width="76" height="32" rx="6"/>')}<b>まとめ</b><span><small>疾患マップ ・ 主訴まとめ</small></span></button>
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
- <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>`}
+ <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
+ <p class="ver">バージョン 2026.12.08-27</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -695,4 +697,4 @@ async function cloudAct(a){if(!cloud)return;const c=cloud;
  try{await c.ref.delete();cloud=null;toast(a==='take'?'取り込んで、クラウドの記録を削除しました':'クラウドの記録を削除しました')}catch(e){toast('クラウドの記録を削除できませんでした')}render()}
 }
 </script>
-<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:'){let had=!!navigator.serviceWorker.controller,rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}had=true});navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(g=>{const up=()=>g.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});setInterval(up,30*60*1000)}).catch(()=>{})}</script></body></html>
