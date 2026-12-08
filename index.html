@@ -58,7 +58,8 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .grp{margin-bottom:22px}.grp h3{font-size:15px;color:var(--sub);margin:0 0 8px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .dz{position:relative;min-height:84px;border-radius:14px;border:2px dashed var(--line);background:var(--bg);text-align:left;padding:12px;font-weight:700;font-size:15px;line-height:1.35}
-.dz.on{border-style:solid;border-color:var(--ind);background:var(--card)}
+.dz.on{padding-right:50px;border-style:solid;border-color:var(--red);background:light-dark(#fdeeec,#3a1d1a);color:var(--ink);box-shadow:0 3px 10px -5px rgba(210,59,38,.55)}
+.dz:not(.on):not(.st):not(.addz){opacity:.5;color:var(--sub);font-weight:500;border-color:light-dark(#e6e9f0,#25304a)}
 .dz{touch-action:manipulation}.dz .memo2{position:absolute;right:50px;top:14px;font-size:13px;color:var(--ind);font-weight:700}
 .abx{margin:4px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
 .abx h3{font-size:17px;margin:4px 0 10px}.abx h3 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
@@ -220,6 +221,9 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .pt.b{--c:#d23b26}.pt.o{--c:#2f8f4e}.pt.i{--c:#7b3fa0}
 .pt{cursor:pointer}.pt:hover{filter:brightness(.96);box-shadow:0 0 0 3px light-dark(rgba(31,60,136,.2),rgba(125,155,240,.35))}
 .pt.pale{background:color-mix(in srgb,var(--c) 18%,var(--bg))!important}
+.pt:not(.fill):not(.pale){opacity:.35;filter:grayscale(.7);box-shadow:none;font-weight:500;z-index:1}
+.pt.pale{z-index:2}
+.pt.fill{z-index:3!important;font-weight:900;box-shadow:0 4px 12px -4px rgba(0,0,0,.5)!important}
 .pt.fill{background:var(--c)!important;color:#fff}.pt.fill s{background:#fff}.pt.fill em{background:#fff;color:var(--c)}
 .bx.i{border-color:#7b3fa0}.pt{border-width:2px}
 .bx{width:14px!important;height:14px!important;border-radius:5px!important;background:var(--bg)!important;border:2.5px solid}.bx.b{border-color:#d23b26}.bx.o{border-color:#2f8f4e}
@@ -606,8 +610,8 @@ function layoutMap(){const mp=document.getElementById('mp'),svg=document.getElem
   it.forEach(cl);if(!mv&&k>30)break}
  let h='';it.forEach(o=>{o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';o.e.style.visibility='visible';
   const c={b:'#d23b26',i:'#7b3fa0',o:'#2f8f4e'}[bl(o.d)],nx=Math.max(o.x,Math.min(o.ax,o.x+o.w)),ny=Math.max(o.y,Math.min(o.ay,o.y+o.h));
-  if(Math.hypot(nx-o.ax,ny-o.ay)>5)h+=`<line x1="${o.ax}" y1="${o.ay}" x2="${nx}" y2="${ny}" stroke="${c}" stroke-width="1.2" opacity=".6"/>`;
-  h+=`<circle cx="${o.ax}" cy="${o.ay}" r="3.5" fill="${c}"/>`});
+  const fa=!o.e.classList.contains('fill')&&!o.e.classList.contains('pale');if(Math.hypot(nx-o.ax,ny-o.ay)>5)h+=`<line x1="${o.ax}" y1="${o.ay}" x2="${nx}" y2="${ny}" stroke="${c}" stroke-width="1.2" opacity="${fa?.2:.6}"/>`;
+  h+=`<circle cx="${o.ax}" cy="${o.ay}" r="${fa?2.5:3.5}" fill="${c}" opacity="${fa?.3:1}"/>`});
  svg.innerHTML=h}
 const mapRO=new ResizeObserver(()=>layoutMap());
 app.addEventListener('click',e=>{const p=e.target.closest('.pt');if(!p)return;from='map';location.hash='dx-'+p.dataset.pt.replace(/_/g,'-')});
