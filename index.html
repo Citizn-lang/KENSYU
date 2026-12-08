@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="研修ログ"><meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png"><link rel="manifest" href="manifest.json">
+<title>消化器研修ログ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm, clinical, encouraging — a resident's pocket logbook
+   IDEA: 研修手帳 — each case earns a red hanko stamp in its box
+   PICTURE: the three big tiles, then grids of disease boxes filling with stamps
+   COLOUR and TYPE: white paper, deep indigo ink, vermilion hanko accent; Zen Kaku Gothic New
+   LAYOUT: one column up to 960px, sticky top bar with back button, tiles stack below 600px */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1626);--card:light-dark(#f3f5fb,#18223a);--ink:light-dark(#14203a,#e8ecf6);--sub:light-dark(#5a6580,#9aa6c2);--ind:light-dark(#1f3c88,#7d9bf0);--red:#d23b26;--line:light-dark(#dfe4ef,#2a3654)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--ind);outline-offset:2px}
+.top{padding-top:max(10px,env(safe-area-inset-top))!important;padding-left:max(4vw,14px,env(safe-area-inset-left))!important;position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:10px max(4vw,14px);min-height:60px}
+.top h1{font-size:19px;margin:0;font-weight:900;flex:1}
+.back{border:1px solid var(--line);background:var(--card);border-radius:10px;min-height:44px;padding:0 14px}
+.back[hidden]{display:none}
+#sync{font-size:13px;color:var(--sub)}
+main{max-width:960px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px) 80px}
+h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900;text-wrap:balance}
+.lead{color:var(--sub);margin:0 0 24px}
+.home{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.home.two{grid-template-columns:1fr 1fr}
+
+.tile{position:relative;border:0;border-radius:18px;padding:22px 20px;min-height:220px;text-align:left;background:var(--ind);color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;box-shadow:0 8px 24px -12px rgba(20,32,58,.5);transition:transform .15s}
+.tile:hover{transform:translateY(-3px)}
+.tile:nth-child(2){background:#16306e}.tile:nth-child(3){background:#2b4fa8}
+.tile b{font-size:34px;font-weight:900;line-height:1}
+.tile small{font-size:14px;opacity:.85}
+.tile .big{font-size:44px;font-weight:900;line-height:1}
+.tile svg{position:absolute;right:-18px;top:-18px;width:120px;opacity:.18}
+.sum{margin-top:14px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.sum div{background:var(--card);border-radius:12px;padding:12px 14px}
+.sum span{display:block;font-size:13px;color:var(--sub)}.sum strong{font-size:26px;font-weight:900}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.seg button{min-height:64px;border-radius:14px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:17px}
+.seg button[aria-pressed=true]{border-color:var(--ind);background:var(--ind);color:#fff}
+.panel{background:var(--card);border-radius:18px;padding:20px}
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.counts div{background:var(--bg);border-radius:14px;padding:14px;text-align:center}
+.counts strong{display:block;font-size:clamp(40px,9vw,60px);font-weight:900;line-height:1.05}
+.counts span{color:var(--sub);font-size:14px}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.act{min-height:60px;border-radius:14px;border:2px solid var(--ind);background:var(--bg);font-weight:700;font-size:16px}
+.act.self{background:var(--red);border-color:var(--red);color:#fff}
+.hist{margin-top:18px}.hist h3{font-size:16px;margin:0 0 8px}
+.hist ul{list-style:none;margin:0;padding:0;max-height:260px;overflow:auto}
+.hist li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hist li span{white-space:nowrap}
+.del{border:0;background:none;color:var(--sub);min-width:44px;min-height:32px}
+.bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:6px 0 22px}
+.bar i{display:block;height:100%;background:var(--red);transition:width .3s}
+.grp{margin-bottom:22px}.grp h3{font-size:15px;color:var(--sub);margin:0 0 8px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dz{position:relative;min-height:84px;border-radius:14px;border:2px dashed var(--line);background:var(--bg);text-align:left;padding:12px;font-weight:700;font-size:15px;line-height:1.35}
+.dz.on{border-style:solid;border-color:var(--ind);background:var(--card)}
+.dz{touch-action:manipulation}.dz .memo2{position:absolute;right:50px;top:14px;font-size:13px;color:var(--ind);font-weight:700}
+.abx{margin:4px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.abx h3{font-size:17px;margin:4px 0 10px}.abx h3 small{font-size:13px;color:var(--sub);font-weight:500;margin-left:6px}
+.af{display:grid;gap:10px;margin-bottom:18px}
+.det .af label{display:grid;gap:4px;font-weight:700;font-size:14px;margin:0}.det .af label input{width:100%}
+.af input{min-height:46px;font-size:16px;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.af input:focus{outline:3px solid var(--ind);outline-offset:1px}
+.sgr{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sgr span{font-weight:700;font-size:14px;min-width:6em}
+.sg{min-height:44px;min-width:76px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-weight:700}
+.sg.on[data-av="+"]{background:#5b2a86;border-color:#5b2a86;color:#fff}.sg.on[data-av="-"]{background:#d9547a;border-color:#d9547a;color:#fff}
+.sg.on[data-af=h]{background:var(--ind);border-color:var(--ind);color:#fff}
+.dose{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.dose span{font-weight:700;font-size:14px;width:4em}.dose em{font-style:normal;font-weight:700}
+.dose input{width:84px;min-height:46px;font-size:16px;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;text-align:right}.dose #a-n{width:52px}
+.ds{font-weight:700;color:var(--ind);font-size:14px;white-space:nowrap}
+.dref{border:1.5px solid var(--line);border-radius:12px;background:var(--bg)}
+.dref summary{min-height:44px;display:flex;align-items:center;padding:0 12px;font-weight:700;font-size:14px;cursor:pointer;color:var(--ind)}
+.dtab{padding:0 10px 10px;max-height:420px;overflow:auto}
+.dtab h4{margin:10px 2px 4px;font-size:13px;color:var(--sub)}
+.drow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;width:100%;text-align:left;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 4px;font-size:14px}
+.drow b{font-weight:700}.drow span{color:var(--sub);font-size:13px}.drow em{font-style:normal;font-weight:900;color:var(--ind);font-size:13px;white-space:nowrap}
+.drow:hover{background:var(--card)}
+.chip.big{min-height:52px;padding:0 24px;font-size:16px;background:var(--ind);border-color:var(--ind);color:#fff}
+.srch{width:100%;min-height:48px;font-size:16px;font-family:inherit;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;margin-bottom:14px}
+.nc{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:12px;cursor:pointer;border:1.5px solid transparent}
+.nc:hover,.nc:focus-visible{border-color:var(--ind);outline:none}
+.nc header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-bottom:6px}.nc header b{font-size:18px}.nc header span{font-size:13px;color:var(--sub)}
+.nc h4{margin:8px 0 2px;font-size:13px;color:var(--ind)}.nc p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.dz.addz{border-style:dashed;border-color:var(--ind);color:var(--ind);text-align:center;justify-content:center;display:grid;place-items:center}
+.cform{display:grid;gap:12px;margin-top:10px}.cform .sgr{flex-wrap:nowrap;gap:6px}.cform .sgr span{min-width:3.6em}.cform .sg{min-width:0;flex:1;padding:0 6px;font-size:14px}.cform label{font-weight:700;font-size:14px}.cform input{min-height:46px;font-size:16px;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px}
+.sg.on[data-cf]{background:var(--ind);border-color:var(--ind);color:#fff}.sg.on[data-cv=b]{background:#d23b26;border-color:#d23b26}.sg.on[data-cv=i]{background:#7b3fa0;border-color:#7b3fa0}.sg.on[data-cv=o]{background:#2f8f4e;border-color:#2f8f4e}
+.emb{min-height:36px;border-radius:9px;border:1px solid var(--line);background:var(--bg);font-size:13px;font-weight:700;padding:0 10px;color:var(--sub)}.emb.has{color:var(--ind);border-color:var(--ind)}
+.emlab{display:block;font-weight:900;font-size:15px;margin:4px 0 6px}.emlab small{font-weight:500;color:var(--sub);font-size:12px;margin-left:6px}
+#ememo,.eedit{width:100%;min-height:80px;font-size:16px;font-family:inherit;line-height:1.55;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:12px;resize:vertical}
+.hist li.er{display:block}.er .eh{display:flex;align-items:center;gap:8px}.er .eh span:first-child{flex:1}.er .es{color:var(--red);font-weight:700}
+.er p{margin:4px 0 2px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}.er .eedit{margin:8px 0 6px}
+.bk{margin-bottom:14px;display:grid;gap:10px}.bk h3{margin:0;font-size:18px}.bkb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bkb .tile.big2{background:#0f5f6e;min-height:170px}.tile.sub2{background:var(--card);color:var(--ink);box-shadow:none;border:1.5px solid var(--line);min-height:110px}.tile.sub2 svg{opacity:.12}.tile.sub2 svg path,.tile.sub2 svg circle{stroke:var(--ink)}
+.cloudb{display:grid;gap:8px;margin-top:14px;background:light-dark(#fff6d6,#3a3418)}.cloudb span{font-size:14px}
+.priv{font-size:13px;color:var(--sub);margin:14px 0 0;line-height:1.6}
+.dbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}.backbtn{min-height:50px;padding:0 26px;font-size:16px}.dnote{text-align:center;margin-top:8px}
+.donebtn{min-width:200px;padding:0 28px;background:var(--ind)}.donebtn.sm{min-width:0;min-height:44px;font-size:15px;padding:0 18px}
+.pov{position:fixed;inset:0;z-index:40;background:rgba(10,16,30,.5);display:grid;place-items:center;padding:16px}
+.pbox{background:var(--bg);color:var(--ink);border-radius:18px;padding:20px;max-width:480px;width:100%;max-height:85vh;overflow:auto;box-shadow:0 20px 50px -10px rgba(0,0,0,.5);border-top:6px solid #e0a100}
+.pbox h3{margin:0 0 8px;font-size:19px}.pbox p{margin:0 0 10px;font-size:15px}.pbox ul{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:8px}
+.pbox li{background:var(--card);border-radius:10px;padding:8px 10px;display:grid;gap:2px}.pbox li b{font-size:13px;color:#b45309}.pbox li span{font-size:14px;overflow-wrap:anywhere}
+.pbox mark{background:#fde68a;color:#111;padding:0 2px;border-radius:3px}
+.addb{padding:0 22px}
+.fbtn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;border:2px dashed var(--ind);color:var(--ind);font-weight:700;cursor:pointer}.fbtn input{position:absolute;opacity:0;width:1px;height:1px}
+#bktext{width:100%;min-height:90px;font-size:14px;font-family:ui-monospace,monospace;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:10px}
+.bkc{background:light-dark(#fff6d6,#3a3418);border-radius:12px;padding:12px;display:grid;gap:8px}.bkc span{font-size:14px}
+.addb{min-height:50px;border-radius:12px;border:0;background:var(--red);color:#fff;font-weight:900;font-size:16px}
+.al{list-style:none;margin:0;padding:0}
+.al li{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}
+.al li div{flex:1}.al b{font-size:15px}.al p{margin:2px 0;font-size:14px;color:var(--ink)}.al small{color:var(--sub);font-size:12px}
+.gb{flex:none;min-width:48px;text-align:center;border-radius:8px;padding:4px 6px;font-weight:900;font-size:13px;background:var(--line);color:var(--ink)}
+.gb.gp{background:#5b2a86;color:#fff}.gb.gn{background:#d9547a;color:#fff}
+.dz .n{position:absolute;right:8px;bottom:6px;font-size:13px;color:var(--sub);font-weight:500}
+.stamp{position:absolute;right:8px;top:8px;width:34px;height:34px;border:2.5px solid var(--red);border-radius:50%;color:var(--red);font-size:13px;font-weight:900;display:grid;place-items:center;transform:rotate(-12deg)}
+.dz.on .stamp{animation:pop .25s}
+@keyframes pop{from{transform:rotate(-12deg) scale(1.6);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.minus{position:absolute;left:8px;bottom:4px;font-size:12px;color:var(--sub)}
+.note{font-size:13px;color:var(--sub);margin-top:10px}
+.dz .memo{position:absolute;left:12px;bottom:6px;font-size:12px;color:var(--ind);font-weight:700}
+.det .cnt{display:flex;align-items:center;gap:12px;margin:0 0 20px}
+.det .cnt strong{font-size:48px;font-weight:900;line-height:1;color:var(--red);min-width:2ch;text-align:center}
+.det .cnt button{min-width:52px;min-height:52px;border-radius:14px;border:2px solid var(--ind);background:var(--bg);font-size:22px;font-weight:900}
+.det .cnt button.pl{background:var(--ind);color:#fff}
+.det label{display:block;font-weight:900;font-size:17px;margin:16px 0 6px}
+.det label small{font-weight:500;color:var(--sub);font-size:13px;margin-left:6px}
+.det textarea{width:100%;min-height:120px;font:16px/1.6 inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+.det textarea:focus{outline:3px solid var(--ind);outline-offset:1px;border-color:var(--ind)}
+.det .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--sub);margin-top:12px}
+.tile.mat{width:100%;margin-top:14px;min-height:120px;background:var(--red)}.home.two .tile:nth-child(1){background:#0f5f6e}.home.two .tile:nth-child(2){background:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chip{min-height:44px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);padding:0 14px;font-size:15px;font-weight:700}
+.chip i{font-style:normal;font-weight:500;color:var(--sub);margin-left:4px}
+.chip.empty{opacity:.55}
+.chip[aria-pressed=true]{background:var(--ind);border-color:var(--ind);color:#fff}.chip[aria-pressed=true] i{color:#fff}
+.lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.lane{border-radius:16px;padding:12px;min-height:180px;background:var(--card);border:2px solid transparent;transition:border-color .15s,background .15s}
+.lane h3{margin:0 0 10px;font-size:16px;display:flex;justify-content:space-between;align-items:center}
+.lane h3 span{font-size:13px;color:var(--sub);font-weight:500}
+.lane.hi{background:light-dark(#fdeeec,#3a1d1a)}.lane.hi h3{color:var(--red)}
+.lane.un{background:transparent;border:2px dashed var(--line)}
+.lane.over{border-color:var(--ind);border-style:solid}
+.lane .empty{font-size:13px;color:var(--sub);padding:18px 4px;text-align:center}
+.card{background:var(--bg);border-radius:12px;padding:10px 12px;margin-bottom:8px;box-shadow:0 2px 6px -3px rgba(20,32,58,.35);touch-action:none;user-select:none;cursor:grab}
+.card b{display:block;font-size:15px;line-height:1.35}
+.card p{margin:4px 0 0;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.card .cr{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.card .cr small{flex:1;font-size:12px;color:var(--sub)}
+.card .cr button{min-height:34px;min-width:40px;border-radius:9px;border:1px solid var(--line);background:var(--card);font-size:13px;font-weight:700}
+.card.lift{opacity:.35}
+.ghost{position:fixed;left:0;top:0;z-index:20;pointer-events:none;opacity:.95;box-shadow:0 14px 30px -10px rgba(20,32,58,.6);cursor:grabbing}
+.addrow{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.addrow select{flex:1;min-height:44px;font:16px inherit;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.addrow button{min-height:44px;border-radius:10px;border:0;background:var(--ind);color:#fff;padding:0 16px;font-weight:700}
+.ccn{margin-top:22px}.ccn label{display:block;font-weight:900;font-size:17px;margin-bottom:6px}
+.ccn textarea{width:100%;min-height:110px;font-size:16px;font-family:inherit;line-height:1.6;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:12px;resize:vertical}
+@media(max-width:700px){.lanes{grid-template-columns:1fr}.lane{min-height:110px}}
+.tools{position:sticky;top:calc(61px + env(safe-area-inset-top));z-index:4;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 12px;margin-bottom:10px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:14px;min-height:62px}
+.tools span{flex:1 1 220px;color:var(--sub)}.tools b{flex:0 1 auto;font-size:15px}
+.tools button{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font-weight:700;font-size:14px}
+.tools button.pri{background:var(--ind);border-color:var(--ind);color:#fff}
+.tools input{flex:1 1 200px;min-height:40px;font-size:16px;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.cvwrap{overflow-x:auto;border-radius:16px;border:1px solid var(--line)}
+.cv{position:relative;min-width:640px;background:linear-gradient(to bottom,light-dark(#fdeeec,#3a1d1a),var(--bg) 45%,light-dark(#eef1f9,#18223a));background-image:linear-gradient(to bottom,light-dark(rgba(210,59,38,.10),rgba(210,59,38,.22)),transparent 50%,light-dark(rgba(31,60,136,.07),rgba(125,155,240,.12))),radial-gradient(light-dark(#d5dbe8,#2a3654) 1px,transparent 1.2px);background-size:auto,22px 22px}
+.axis{position:absolute;left:0;top:0;bottom:0;width:30px;pointer-events:none;font-size:12px;font-weight:900;color:var(--sub)}
+.axis span{position:absolute;left:50%;transform:translateX(-50%);writing-mode:vertical-rl;letter-spacing:.1em}
+.axis span:first-child{top:10px;color:var(--red)}.axis span:last-child{bottom:10px;color:var(--ind)}
+.axis i{position:absolute;left:14px;top:96px;bottom:96px;width:2px;background:linear-gradient(var(--red),var(--ind))}
+#ar{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+#ar .hit{stroke:transparent;stroke-width:18;pointer-events:stroke;cursor:pointer}
+#ar .ln{stroke:var(--ind);stroke-width:2.2}#ar .on .ln{stroke:var(--red);stroke-width:3}
+#ar .lt{font-size:13px;font-weight:700;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
+.nd{position:absolute;z-index:2;width:172px;background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:9px 11px;box-shadow:0 3px 10px -5px rgba(20,32,58,.45);touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.nd b{display:block;font-size:14px;line-height:1.35}.nd p{margin:3px 0 0;font-size:12px;color:var(--sub);overflow-wrap:anywhere}.nd small{display:block;margin-top:4px;font-size:12px;color:var(--sub)}
+.nd.memo{background:light-dark(#fff6d6,#3a3418);border-color:light-dark(#e8d48a,#6b5d2a);font-size:13px;font-weight:700;width:150px;overflow-wrap:anywhere}
+.nd.on{border-color:var(--red);box-shadow:0 0 0 3px light-dark(rgba(210,59,38,.25),rgba(210,59,38,.45))}
+.nd.drag{z-index:5;cursor:grabbing;box-shadow:0 14px 28px -10px rgba(20,32,58,.6)}
+@media(max-width:600px){.tools{top:61px}}
+.mctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.mctl label{display:flex;align-items:center;gap:8px;font-weight:700}
+.mctl select{min-height:44px;font-size:16px;font-family:inherit;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px}
+.chip.leg{display:inline-flex;align-items:center;gap:6px}.chip.leg s{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip.leg[aria-pressed=false]{opacity:.45;background:var(--bg);color:var(--ink)}.chip.leg[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--ink)}
+.mapw{display:grid;grid-template-columns:40px minmax(0,1fr);grid-template-rows:auto auto;gap:6px}
+.ylab{grid-row:1;display:flex;flex-direction:column;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--sub);padding:4px 0}
+.ylab b{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:18px;color:var(--ink);line-height:1.1}.ylab b i{font-style:normal}.ylab b em{font-style:normal;writing-mode:vertical-rl;letter-spacing:.15em}
+.ylab span{writing-mode:vertical-rl}
+.xlab{grid-column:2;display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:700;color:var(--sub);padding-top:2px}.xlab b{font-size:18px;color:var(--ink)}
+.mp{position:relative;isolation:isolate;aspect-ratio:4/3;max-height:720px;min-height:420px;border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:10% 10%;background-position:-1px -1px}
+.mp .q1,.mp .q2{position:absolute;pointer-events:none}
+.mp .q1{left:50%;top:0;bottom:0;width:2px;background:var(--sub);opacity:.35}.mp .q2{top:50%;left:0;right:0;height:2px;background:var(--sub);opacity:.35}
+.pt{position:absolute;transform:translate(-10px,-50%);display:flex;align-items:center;gap:5px;white-space:nowrap;font-size:12px;font-weight:700;background:var(--bg);border:1.5px solid var(--c);border-radius:999px;padding:3px 9px 3px 6px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;box-shadow:0 2px 6px -3px rgba(20,32,58,.45);z-index:1}
+.pt.r{transform:translate(calc(-100% + 10px),-50%);flex-direction:row-reverse;padding:3px 6px 3px 9px}
+.pt{background:var(--bg)}
+.pt.u0{--h:0px}
+.pt.u1{--m:236,140,130;--a:.55;--h:90px;background:#fde3de;color:#5a1a12}
+.pt.u2{--m:214,72,58;--a:.6;--h:130px;background:#f4a497;color:#4a0f08}
+.pt.u3{--m:160,20,20;--a:.7;--h:170px;background:#b3261e;color:#fff;border-color:#7a0f0a}
+.pt.u3 em{background:#fff;color:#b3261e}
+.pt.u1,.pt.u2,.pt.u3{z-index:2}.pt.u3{z-index:3}
+.ulg{display:inline-flex;align-items:center;gap:5px;font-size:13px;color:var(--sub);flex-wrap:wrap}
+.ulg i{width:14px;height:14px;border-radius:50%;display:inline-block;border:1px solid var(--line);margin-left:6px}
+.ulg i.u0{background:var(--bg)}.ulg i.u1{background:#fde3de}.ulg i.u2{background:#f4a497}.ulg i.u3{background:#b3261e}
+.ut{padding:1px 8px;border-radius:8px}.ut.u1{background:#fde3de;color:#5a1a12}.ut.u2{background:#f4a497;color:#4a0f08}.ut.u3{background:#b3261e;color:#fff}
+.tools button:disabled{opacity:.4}
+.exrow{display:flex;justify-content:center;margin-top:14px}.exrow .chip{padding:0 22px}
+.exbar{background:light-dark(#fff6d6,#3a3418);border-color:light-dark(#e8d48a,#6b5d2a)}.exbar span{color:var(--ink)}
+.pt.fixed{cursor:default}
+.mempty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:var(--sub);gap:4px}.mempty p{margin:0}.mempty .chip{justify-self:center;margin-top:10px}
+.pt.b{--c:#d23b26}.pt.o{--c:#2f8f4e}.pt.i{--c:#7b3fa0}
+.pt{cursor:pointer}.pt:hover{filter:brightness(.96);box-shadow:0 0 0 3px light-dark(rgba(31,60,136,.2),rgba(125,155,240,.35))}
+.pt.pale{background:color-mix(in srgb,var(--c) 18%,var(--bg))!important}
+.pt.fill{background:var(--c)!important;color:#fff}.pt.fill s{background:#fff}.pt.fill em{background:#fff;color:var(--c)}
+.bx.i{border-color:#7b3fa0}.pt{border-width:2px}
+.bx{width:14px!important;height:14px!important;border-radius:5px!important;background:var(--bg)!important;border:2.5px solid}.bx.b{border-color:#d23b26}.bx.o{border-color:#2f8f4e}
+.mp{background-color:var(--card)}
+.mp::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,transparent 40%,light-dark(rgba(210,59,38,.10),rgba(210,59,38,.18)))}
+.pt{transform:none!important;visibility:hidden;left:0;top:0;z-index:2}
+#ml{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+.bh{font-size:18px;margin:22px 0 10px}
+.bal{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bal div{background:var(--card);border-radius:12px;padding:12px 14px;display:grid;gap:4px}
+.bal span{font-size:13px;font-weight:700;color:var(--sub)}.bal div.br span{color:var(--red)}
+.bal strong{font-size:22px;font-weight:900}.bal strong small{font-size:13px;font-weight:500;color:var(--sub)}
+.bal i{display:block;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bal i b{display:block;height:100%;background:var(--ind)}.bal .br i b,.bal .tr i b{background:var(--red)}
+.bal>div>small{font-size:12px;color:var(--sub)}
+.qt{position:absolute;font-size:14px;font-weight:700;color:var(--sub);text-decoration:none;pointer-events:none;opacity:.8}
+.qt.tl{left:10px;top:8px}.qt.tr{right:10px;top:8px}.qt.bl{left:10px;bottom:8px}.qt.br{right:10px;bottom:8px;color:var(--red)}
+.pt s{width:9px;height:9px;border-radius:50%;background:var(--c);flex:none}
+.pt em{font-style:normal;color:#fff;background:var(--red);border-radius:9px;padding:0 6px;font-size:.85em}
+.pt s{width:.75em!important;height:.75em!important}
+.mp.z1 .pt{font-size:17px;padding:6px 14px 6px 10px}.mp.z2 .pt{font-size:15px;padding:5px 12px 5px 9px}.mp.z3 .pt{font-size:13.5px;padding:4px 10px 4px 7px}.mp.z4 .pt{font-size:12.5px;padding:3px 8px 3px 6px}
+
+.pt.on{z-index:4;box-shadow:0 0 0 3px light-dark(rgba(210,59,38,.3),rgba(210,59,38,.5))}.pt.drag{z-index:5;cursor:grabbing}
+@media(max-width:600px){.mp{aspect-ratio:auto;height:600px;min-height:0}.mp.z1 .pt{font-size:15px}.mp.z2 .pt{font-size:13px;padding:4px 9px 4px 7px}.mp.z3 .pt{font-size:12px;padding:3px 7px 3px 5px}.mp.z4 .pt{font-size:11px;padding:2px 6px 2px 4px}.mp.z3{height:760px;max-height:none}.mp.z4{height:1000px;max-height:none}.mapw{grid-template-columns:30px minmax(0,1fr)}.ylab{font-size:12px}.ylab b,.xlab b{font-size:15px}.xlab{font-size:12px}.qt{font-size:12px}}
+.toast{z-index:30;width:max-content;max-width:calc(100% - 32px);position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 14px;border-radius:12px;display:flex;gap:12px;align-items:center;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1;pointer-events:auto}.toast button{white-space:nowrap;border:0;background:none;color:inherit;font-weight:900;text-decoration:underline;min-height:36px}
+@media(max-width:600px){.home{gap:8px}.tile{min-height:132px;padding:14px 12px;border-radius:14px}.tile b{font-size:22px}.tile .big{font-size:30px}.tile small{font-size:12px}.tile svg{width:80px}.home.two{grid-template-columns:1fr}.tile.mat{min-height:96px}.sum{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.sum div{padding:8px 8px}.sum span{font-size:11px;line-height:1.3}.sum strong{font-size:22px}.acts,.counts{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<header class="top"><button class="back" id="back" hidden>← ホーム</button><h1 id="ttl">消化器研修ログ</h1><span id="sync">保存中…</span></header>
+<main id="app"><h2>読み込み中…</h2></main>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="undo">取り消す</button></div>
+<script>
+{
+const DX=[
+ ['基本',[['ge','胃腸炎'],['ileus','腸閉塞'],['inf','感染性腸炎'],['isch','虚血性腸炎'],['divi','憩室炎'],['rect','直腸潰瘍']]],
+ ['上部消化管出血',[['ulc','出血性胃十二指腸潰瘍'],['ev','食道静脈瘤破裂']]],
+ ['下部消化管出血',[['divb','結腸憩室出血']]],
+ ['進行癌',[['ac_e','進行食道癌'],['ac_g','進行胃癌'],['ac_c','進行大腸癌']]],
+ ['早期癌',[['ec_e','早期食道癌'],['ec_g','早期胃癌'],['ec_c','早期大腸癌']]],
+ ['炎症性腸疾患',[['uc','潰瘍性大腸炎 (UC)'],['cd','クローン病 (CD)']]],
+ ['外科疾患',[['perf_u','上部消化管穿孔（胃・十二指腸）'],['perf_l','下部消化管穿孔（大腸）'],['strang','絞扼性腸閉塞'],['hernia','ヘルニア嵌頓（鼠径・大腿・閉鎖孔）'],['volv','S状結腸軸捻転'],['appe','急性虫垂炎'],['sma','上腸間膜動脈閉塞症'],['nomi','NOMI（非閉塞性腸管虚血）'],['perit','汎発性腹膜炎'],['absc','腹腔内膿瘍'],['fb','消化管異物']]],
+ ['追加候補：上部',[['gerd','逆流性食道炎'],['mw','マロリー・ワイス症候群'],['agml','急性胃粘膜病変 (AGML)'],['anis','胃アニサキス症'],['hp','ピロリ感染胃炎']]],
+ ['追加候補：下部',[['polyp','大腸ポリープ（腺腫）'],['cdi','偽膜性腸炎 (CDI)'],['hem','痔核出血'],['ibs','過敏性腸症候群']]],
+ ['追加候補：肝胆膵',[['chol','急性胆管炎（総胆管結石）'],['cc','急性胆嚢炎'],['panc','急性膵炎'],['lc','肝硬変']]]];
+const TX=[
+ ['内視鏡的止血',[['clip','クリップ止血'],['coag','焼灼止血'],['epi','局注止血'],['evl','EVL'],['eis','EIS']]],
+ ['内視鏡治療',[['poly','ポリペクトミー / CSP'],['emr','EMR'],['esd','ESD'],['stent','消化管ステント']]],
+ ['処置・管理',[['ileustube','イレウス管挿入'],['ngt','胃管挿入'],['abx','抗菌薬治療'],['tpn','絶食・輸液管理'],['tf','輸血']]]];
+const CC=[['abd','腹痛'],['hem','吐血・黒色便'],['mel','下血・血便'],['vom','悪心・嘔吐'],['dia','下痢'],['dis','腹部膨満'],['fev','発熱'],['jau','黄疸'],['dys','嚥下困難・つかえ感'],['hb','胸やけ・心窩部不快'],['bow','便通異常'],['wt','体重減少・貧血'],['scr','無症状（検診・精査）']];
+const DMAP={ge:'abd vom dia fev',ileus:'abd vom dis',inf:'dia abd fev mel',isch:'abd mel',divi:'abd fev',rect:'mel',ulc:'hem abd wt',ev:'hem',divb:'mel',
+ ac_e:'dys wt',ac_g:'wt abd hem',ac_c:'mel bow wt dis',ec_e:'scr',ec_g:'scr',ec_c:'scr',uc:'mel dia abd',cd:'abd dia wt fev',
+ perf_u:'abd',perf_l:'abd fev',strang:'abd vom',hernia:'abd vom',volv:'dis abd',appe:'abd fev',sma:'abd',nomi:'abd mel',perit:'abd fev',absc:'fev abd',fb:'dys',
+ gerd:'hb',mw:'hem vom',agml:'hem abd',anis:'abd',hp:'scr hb',polyp:'scr mel',cdi:'dia fev',hem:'mel',ibs:'abd bow',chol:'fev abd jau',cc:'abd fev',panc:'abd vom',lc:'jau dis hem'};
+const CCN=Object.fromEntries(CC);
+const ALL=Object.fromEntries([...DX,...TX].flatMap(g=>g[1]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let S={endo:[],dx:{},tx:{},notes:{},cc:{},ccn:{},map:{}},kind='up',curCC=null,from='dx',prev=null,ref=null,ttimer;
+const app=document.getElementById('app'),sync=document.getElementById('sync');
+const LS='gi-log-v1';
+let hadLocal=false,cloud=null;try{const v=JSON.parse(localStorage.getItem(LS));if(v&&v.endo){S=v;hadLocal=true}}catch(e){}
+S.notes=S.notes||{};S.cc=S.cc||{};S.ccn=S.ccn||{};S.map=S.map||{};
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast('この端末に保存できませんでした。バックアップを取ってください')}}
+let busy=false,again=false;
+function change(fn,msg){prev=JSON.stringify(S);fn();save();render();toast(msg)}
+function toast(m){const t=document.getElementById('toast');document.getElementById('tmsg').textContent=m;t.classList.add('show');clearTimeout(ttimer);ttimer=setTimeout(()=>t.classList.remove('show'),3500)}
+document.getElementById('undo').onclick=()=>{if(prev){S=JSON.parse(prev);prev=null;save();render();document.getElementById('toast').classList.remove('show')}};
+const cnt=(t,r)=>S.endo.filter(e=>e.t===t&&(!r||e.r===r)).length;
+const done=(list,obj)=>{const ids=list.flatMap(g=>g[1].map(x=>x[0]));return [ids.filter(i=>obj[i]>0).length,ids.length]};
+const icon=p=>`<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round">${p}</svg>`;
+function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
+ return `<h2>今日も一例ずつ。</h2><p class="lead">経験した検査・疾患・治療を記録して、まとめで整理します。</p>
+ <div class="home">
+ <button class="tile" data-go="endo">${icon('<path d="M15 85 C15 40 50 60 55 30 S85 15 85 15"/><circle cx="85" cy="15" r="6"/>')}<b>内視鏡</b><span><span class="big">${S.endo.length}</span><small> 件</small><br><small>上部 ${cnt('up')} ・ 下部 ${cnt('lo')}</small></span></button>
+ <button class="tile" data-go="dx">${icon('<rect x="20" y="15" width="60" height="75" rx="8"/><path d="M35 40h30M35 55h30M35 70h18"/>')}<b>診断</b><span><span class="big">${a}</span><small> / ${b} 疾患</small><br><small>疾患を記録</small></span></button>
+ <button class="tile" data-go="tx">${icon('<path d="M30 70 70 30M45 85 85 45 55 15 15 55z"/>')}<b>治療</b><span><span class="big">${c}</span><small> / ${d} 項目</small><br><small>処置を記録</small></span></button>
+ </div>
+ <div class="sum"><div><span>上部 自分で施行</span><strong>${cnt('up','self')}</strong></div><div><span>下部 自分で施行</span><strong>${cnt('lo','self')}</strong></div><div><span>疾患 経験例数</span><strong>${Object.values(S.dx).reduce((x,y)=>x+y,0)}</strong></div><div><span>治療 経験例数</span><strong>${Object.values(S.tx).reduce((x,y)=>x+y,0)}</strong></div></div>
+ <button class="tile mat" data-go="matome">${icon('<rect x="12" y="12" width="32" height="32" rx="6"/><rect x="56" y="12" width="32" height="32" rx="6"/><rect x="12" y="56" width="76" height="32" rx="6"/>')}<b>まとめ</b><span><small>疾患マップ ・ 主訴まとめ</small></span></button>
+ ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
+ <div class="exrow"><button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button></div>
+ <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>`}
+function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
+ <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
+ <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
+ </div>`}
+const OKSAN=/^(?:患者|お子|奥|旦那|娘|息子|お母|お父|母|父|皆|家族|ご家族|妻|夫|兄|姉|弟|妹|看護師|技師)さん$/;
+const PII=[
+ [/[0-9０-９]{6,}/g,'6桁以上の数字（患者ID・カルテ番号・電話番号など）'],
+ [/0\d{1,4}[-ー－]\d{1,4}[-ー－]\d{3,4}/g,'電話番号の形'],
+ [/(?:19\d{2})\s*[\/.\-年]\s*\d{1,2}\s*[\/.\-月]\s*\d{1,2}/g,'生年月日の可能性（19xx年の日付）'],
+ [/(?:[STHM]|昭和|平成|大正|明治)\s*\d{1,2}\s*[.\/年]\s*\d{1,2}\s*[.\/月]\s*\d{1,2}/g,'生年月日の可能性（和暦の日付）'],
+ [/生年月日|生まれ|誕生日/g,'生年月日に関する言葉'],
+ [/[一-龥々ァ-ヶーぁ-ん]{1,6}\s*(?:様|さま|さん|氏|殿)/g,'名前の可能性（〜様・〜さん）'],
+ [/\d{2,4}\s*号室|\d{1,2}\s*階\s*\d{1,2}\s*病棟/g,'病室・病棟の番号'],
+ [/住所|[都道府県][^\s、。]{1,6}[市区町村]/g,'住所の可能性']];
+function piiScan(texts){const out=[];texts.forEach(t=>{if(!t)return;PII.forEach(([re,why])=>{re.lastIndex=0;let m;while((m=re.exec(t))){const w=m[0];if(why.startsWith('名前')&&OKSAN.test(w.replace(/\s/g,'')))continue;
+  if(!out.some(o=>o.w===w))out.push({w,why,ctx:t.slice(Math.max(0,m.index-12),m.index+w.length+12),i:m.index-Math.max(0,m.index-12)})}})});return out}
+function guard(texts,fn){const h=piiScan(texts);if(!h.length){fn();return}
+ const ov=document.createElement('div');ov.className='pov';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');
+ ov.innerHTML=`<div class="pbox"><h3>⚠️ 個人情報の可能性があります</h3><p>次の書き方が見つかりました。患者さんを特定できる情報なら、消してから保存してください。</p><ul>${h.slice(0,8).map(o=>`<li><b>${esc(o.why)}</b><span>…${esc(o.ctx.slice(0,o.i))}<mark>${esc(o.w)}</mark>${esc(o.ctx.slice(o.i+o.w.length))}…</span></li>`).join('')}</ul>
+ <div class="bkb"><button class="addb" data-pv="fix">戻って直す</button><button class="chip" data-pv="ok">問題ないので続ける</button></div></div>`;
+ document.body.appendChild(ov);ov.querySelector('[data-pv=fix]').focus();
+ ov.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;ov.remove();if(b.dataset.pv==='ok')fn();else{const ta=[...document.querySelectorAll('textarea')].find(x=>h.some(o=>x.value.includes(o.w)));if(ta){ta.focus();const i=ta.value.indexOf(h.find(o=>ta.value.includes(o.w)).w);ta.setSelectionRange(i,i+h.find(o=>ta.value.includes(o.w)).w.length)}}})}
+let eMemo='',eEdit=-1,bkMsg='',bkPend=null;
+function backupPage(){const n=Object.values(S.dx).reduce((a,b)=>a+b,0),m=Object.keys(S.notes).filter(hasNote).length;
+ return `<h2>バックアップ</h2><p class="lead">記録をファイルに書き出しておけば、機種変更やアプリを消したときも戻せます。ClaudeのページとiPhoneアプリの間で記録を移すのにも使えます。</p>
+ <div class="panel bk"><h3>書き出す</h3><p class="note" style="margin:0 0 10px">今の記録：内視鏡 ${S.endo.length}件 ・ 疾患 ${n}例 ・ メモ ${m}件</p>
+ <div class="bkb"><button class="addb" data-bk="save">ファイルに保存</button><button class="chip" data-bk="copy">テキストでコピー</button></div>
+ <p class="note">ファイルに保存できない環境では「テキストでコピー」を使い、メモアプリなどに貼り付けて保管してください。</p></div>
+ <div class="panel bk"><h3>読み込む</h3><p class="note" style="margin:0 0 10px">読み込むと、今の記録は読み込んだ内容に置き換わります（直後なら「取り消す」で戻せます）。</p>
+ <label class="fbtn">ファイルを選ぶ<input type="file" id="bkfile" accept=".json,application/json,text/plain"></label>
+ <textarea id="bktext" placeholder="またはコピーしたテキストをここに貼り付け" aria-label="バックアップのテキスト"></textarea>
+ <button class="chip" data-bk="paste">貼り付けたテキストを確認</button>
+ ${bkPend?`<div class="bkc"><b>この内容で置き換えますか？</b><span>内視鏡 ${bkPend.endo.length}件 ・ 疾患 ${Object.values(bkPend.dx||{}).reduce((a,b)=>a+b,0)}例 ・ メモ ${Object.keys(bkPend.notes||{}).length}件</span><div class="bkb"><button class="addb" data-bk="apply">置き換える</button><button class="chip" data-bk="cancel">やめる</button></div></div>`:''}
+ <p class="note" id="bkmsg">${esc(bkMsg)}</p></div>`}
+function parseBk(txt){try{const d=JSON.parse(txt);const v=d&&d.app==='gi-log'?d.data:d;if(!v||!Array.isArray(v.endo))throw 0;return v}catch(e){return null}}
+async function bkAct(a){const txt=JSON.stringify({app:'gi-log',v:1,saved:today(),data:S});const set=m=>{bkMsg=m;const e=document.getElementById('bkmsg');if(e)e.textContent=m};
+ if(a==='save'){const name='研修ログ_'+today()+'.json',blob=new Blob([txt],{type:'application/json'});
+  if(window.claude){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:txt});set('保存しました。');return}}catch(e){set('保存できませんでした。「テキストでコピー」を使ってください。');return}}
+  try{const f=new File([blob],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});set('保存しました。');return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);set('ダウンロードを開始しました。保存されない場合は「テキストでコピー」を使ってください。')}catch(e){set('この環境ではファイル保存ができません。「テキストでコピー」を使ってください。')}}
+ else if(a==='copy'){try{await navigator.clipboard.writeText(txt);set('コピーしました。メモアプリなどに貼り付けて保管してください。')}catch(e){const t=document.getElementById('bktext');t.value=txt;t.select();set('自動コピーできなかったので、下の欄に表示しました。全選択してコピーしてください。')}}
+ else if(a==='paste'){const v=parseBk(document.getElementById('bktext').value);if(!v){set('読み込めませんでした。バックアップのテキストを丸ごと貼り付けてください。');return}bkPend=v;bkMsg='';render()}
+ else if(a==='apply'&&bkPend){const v=bkPend;bkPend=null;bkMsg='読み込みました。';change(()=>{S=JSON.parse(JSON.stringify(v));S.dx=S.dx||{};S.tx=S.tx||{};S.notes=S.notes||{};S.cc=S.cc||{};S.ccn=S.ccn||{};S.map=S.map||{}},'バックアップを読み込みました')}
+ else if(a==='cancel'){bkPend=null;bkMsg='';render()}}
+function endo(){const L=kind==='up'?'上部消化管内視鏡':'下部消化管内視鏡';
+ const all=S.endo.map((e,i)=>[e,i]).filter(([e])=>e.t===kind).reverse(),rows=[...all.filter(([e])=>e.m&&e.m.trim()),...all.filter(([e])=>!(e.m&&e.m.trim()))].slice(0,80);
+ return `<h2>内視鏡</h2><p class="lead">検査の種類を選び、見学・介助か自分で施行したかを記録します。</p>
+ <div class="seg"><button data-k="up" aria-pressed="${kind==='up'}">上部消化管内視鏡<br><small>EGD</small></button><button data-k="lo" aria-pressed="${kind==='lo'}">下部消化管内視鏡<br><small>CS</small></button></div>
+ <div class="panel"><div class="counts"><div><strong>${cnt(kind,'obs')}</strong><span>見学・介助</span></div><div><strong style="color:var(--red)">${cnt(kind,'self')}</strong><span>自分で施行</span></div></div>
+ 
+ <div class="acts"><button class="act" data-r="obs">＋ 見学・介助した</button><button class="act self" data-r="self">＋ 自分が検査した</button></div>
+ <div class="hist"><h3>${esc(L)}の記録</h3>${rows.length?`<ul>${rows.map(([e,i])=>`<li class="er"><div class="eh"><span>${esc(e.d)}</span><span class="${e.r==='self'?'es':''}">${e.r==='self'?'自分で施行':'見学・介助'}</span><button class="emb${e.m?' has':''}" data-eedit="${i}" aria-label="メモ">✎ メモ</button><button class="del" data-del="${i}" aria-label="削除">✕</button></div>${eEdit===i?`<textarea class="eedit" data-eidx="${i}" aria-label="所見・メモ">${esc(e.m||'')}</textarea><button class="addb donebtn sm" data-eclose="1">記載完了</button>`:e.m?`<p>${esc(e.m)}</p>`:''}</li>`).join('')}</ul>`:'<p class="note">まだ記録がありません。上のボタンで追加できます。</p>'}</div></div>`}
+function board(list,obj,title,lead,dx){const [a,b]=done(list,obj);
+ return `<h2>${title}</h2><p class="lead">${lead}</p><div style="display:flex;justify-content:space-between;font-size:14px"><span>経験済み ${a} / ${b}</span><span>${Math.round(a/b*100)}%</span></div><div class="bar"><i style="width:${a/b*100}%"></i></div>
+ ${list.map(([g,items])=>`<div class="grp"><h3>${esc(g)}</h3><div class="grid">${items.map(([id,n])=>{const c=obj[id]||0;return dx?`<button class="dz${c?' on':''}" data-open="${id}" aria-label="${esc(n)} ${c}例">${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${hasNote(id)?'<span class="memo">✎ メモ</span>':''}</button>`:`<button class="dz${c?' on':''}" data-topen="${id}" aria-label="${esc(n)} ${c}例">${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${S.txn&&S.txn[id]&&S.txn[id].t?'<span class="memo2">✎</span>':''}</button>`}).join('')}${dx&&g===CUST[0]?custTile():''}</div>${dx&&g===CUST[0]&&cf.open?custForm():''}</div>`).join('')}
+${dx?`<div class="exrow"><button class="chip big" data-go="notes">疾患メモ一覧を見る（${Object.keys(S.notes).filter(hasNote).length}件）</button></div>`:''}
+ <p class="note">${dx?'疾患をタップすると、経験例数と「主訴・検査所見・治療法」のまとめを記録できます。':'項目をタップするとページが開き、そこで例数の＋／−と記帳ができます。'}</p>`}
+const H2T=Object.fromEntries(TX.flatMap(g=>g[1].map(x=>['tx-'+x[0].replace(/_/g,'-'),x[0]])));
+const TGRP=Object.fromEntries(TX.flatMap(g=>g[1].map(x=>[x[0],g[0]])));
+let txTap={};
+const DRUGS=[
+ ['ペニシリン系','ビクシリン','アンピシリン','ABPC'],['ペニシリン系','スルバシリン / ユナシン-S','アンピシリン・スルバクタム','ABPC/SBT'],['ペニシリン系','ゾシン','タゾバクタム・ピペラシリン','TAZ/PIPC'],
+ ['ペニシリン系','サワシリン / パセトシン','アモキシシリン','AMPC'],['ペニシリン系','オーグメンチン','アモキシシリン・クラブラン酸','AMPC/CVA'],
+ ['セフェム系','セファメジンα','セファゾリン','CEZ'],['セフェム系','セフメタゾン','セフメタゾール','CMZ'],['セフェム系','ロセフィン','セフトリアキソン','CTRX'],
+ ['セフェム系','モダシン','セフタジジム','CAZ'],['セフェム系','マキシピーム','セフェピム','CFPM'],['セフェム系','フロモックス','セフカペン ピボキシル','CFPN-PI'],
+ ['カルバペネム系','メロペン','メロペネム','MEPM'],['カルバペネム系','チエナム','イミペネム・シラスタチン','IPM/CS'],
+ ['ニューキノロン系','クラビット','レボフロキサシン','LVFX'],['ニューキノロン系','シプロキサン','シプロフロキサシン','CPFX'],
+ ['抗MRSA薬','塩酸バンコマイシン','バンコマイシン','VCM'],['抗MRSA薬','タゴシッド','テイコプラニン','TEIC'],['抗MRSA薬','キュビシン','ダプトマイシン','DAP'],['抗MRSA薬','ザイボックス','リネゾリド','LZD'],
+ ['嫌気性菌・CDI','フラジール（内服） / アネメトロ（点滴）','メトロニダゾール','MNZ'],['嫌気性菌・CDI','ダラシンS','クリンダマイシン','CLDM'],
+ ['嫌気性菌・CDI','塩酸バンコマイシン散（内服）','バンコマイシン（内服）','VCM（po）'],['嫌気性菌・CDI','ダフクリア','フィダキソマイシン','FDX'],
+ ['マクロライド系ほか','ジスロマック','アジスロマイシン','AZM'],['マクロライド系ほか','クラリス','クラリスロマイシン','CAM'],['マクロライド系ほか','ミノマイシン','ミノサイクリン','MINO'],
+ ['マクロライド系ほか','バクタ','スルファメトキサゾール・トリメトプリム（ST合剤）','ST'],['マクロライド系ほか','ホスミシン','ホスホマイシン','FOM']];
+const drugLabel=r=>`${r[1]}（${r[2]}／${r[3]}）`;
+const ORGS={'大腸菌 (E. coli)':['-','rod'],'クレブシエラ':['-','rod'],'エンテロバクター':['-','rod'],'緑膿菌':['-','rod'],'バクテロイデス':['-','rod'],'カンピロバクター':['-','rod'],'サルモネラ':['-','rod'],'腸管出血性大腸菌 (O157など)':['-','rod'],'ヘリコバクター・ピロリ':['-','rod'],
+ '腸球菌 (Enterococcus)':['+','coc'],'黄色ブドウ球菌 (MSSA)':['+','coc'],'MRSA':['+','coc'],'レンサ球菌':['+','coc'],'クロストリディオイデス・ディフィシル':['+','rod'],'ウェルシュ菌':['+','rod']};
+const GS={'+':'陽性','-':'陰性'},SH={coc:'球菌',rod:'桿菌'};
+const gab=(g,h)=>g&&h?'G'+(g==='+'?'P':'N')+(h==='coc'?'C':'R'):g?'G'+(g==='+'?'P':'N'):h?SH[h]:'';
+let abxF={drug:'',mg:'',n:'',dis:'',g:'',h:'',org:''};
+const doseT=e=>(e.mg?e.mg+'mg':'')+(e.n?' ×'+e.n:'');
+function abxBlock(){const L=S.abx||[];const cnts={};L.forEach(e=>{const k=gab(e.g,e.h);if(k)cnts[k]=(cnts[k]||0)+1});
+ const seg=(k,v,l)=>`<button class="sg${abxF[k]===v?' on':''}" data-af="${k}" data-av="${v}" aria-pressed="${abxF[k]===v}">${l}</button>`;
+ return `<div class="abx"><h3>症例を追加</h3>
+ <div class="af"><label>抗菌薬名<input id="a-drug" data-ab="drug" list="dl-drug" value="${esc(abxF.drug)}" placeholder="例：スルバシリン（入力で候補が出ます）"></label>
+ <details class="dref"><summary>抗菌薬一覧から選ぶ（商品名・一般名・略語）</summary><div class="dtab">${[...new Set(DRUGS.map(x=>x[0]))].map(g=>`<h4>${esc(g)}</h4>${DRUGS.map((x,i)=>[x,i]).filter(([x])=>x[0]===g).map(([x,i])=>`<button class="drow" data-drug="${i}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span><em>${esc(x[3])}</em></button>`).join('')}`).join('')}</div></details>
+ <div class="dose"><span>投与量</span><input id="a-mg" data-ab="mg" inputmode="decimal" value="${esc(abxF.mg)}" placeholder="1000" aria-label="1回量 mg"><em>mg</em><em>×</em><input id="a-n" data-ab="n" inputmode="numeric" value="${esc(abxF.n)}" placeholder="3" aria-label="1日の回数"><em>回/日</em></div>
+ <label>疾患名<input id="a-dis" data-ab="dis" list="dl-dis" value="${esc(abxF.dis)}" placeholder="例：急性胆管炎"></label>
+ <label>培養された菌の名前<input id="a-org" data-ab="org" list="dl-org" value="${esc(abxF.org)}" placeholder="例：大腸菌"></label>
+ <div class="sgr"><span>グラム染色</span>${seg('g','+','陽性')}${seg('g','-','陰性')}</div>
+ <div class="sgr"><span>形態</span>${seg('h','coc','球菌')}${seg('h','rod','桿菌')}</div>
+ <button class="addb" data-abadd="1">この症例を追加（＋1例）</button></div>
+ <datalist id="dl-drug">${DRUGS.map(x=>`<option value="${esc(drugLabel(x))}">`).join('')}</datalist>
+ <datalist id="dl-dis">${Object.keys(DEFS).filter(d=>ALL[d]).map(d=>`<option value="${esc(ALL[d])}">`).join('')}</datalist>
+ <datalist id="dl-org">${Object.keys(ORGS).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+ <h3>記録した症例 <small>${L.length}件${Object.keys(cnts).length?' ・ '+Object.entries(cnts).map(([k,n])=>`${k} ${n}`).join(' ・ '):''}</small></h3>
+ ${L.length?`<ul class="al">${L.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li><span class="gb ${e.g==='+'?'gp':e.g==='-'?'gn':''}">${esc(gab(e.g,e.h)||'—')}</span><div><b>${esc(e.drug||'（薬剤名なし）')}</b>${doseT(e)?` <span class="ds">${esc(doseT(e))}</span>`:''}<p>${esc(e.dis||'疾患名なし')} ・ ${esc(e.org||'菌名なし')}${e.g||e.h?`（${e.g?'グラム'+GS[e.g]:''}${e.h?SH[e.h]:''}）`:''}</p><small>${esc(e.d)}</small></div><button class="del" data-abdel="${i}" aria-label="削除">✕</button></li>`).join('')}</ul>`:'<p class="note">まだ症例がありません。上のフォームから追加できます。</p>'}
+ </div>`}
+function txDetail(id){const c=S.tx[id]||0,n=(S.txn||{})[id]||{};
+ return `<div class="det"><p class="lead" style="margin:0 0 4px">治療 ・ ${esc(TGRP[id])}</p><h2>${esc(ALL[id])}</h2>
+ <div class="panel" style="margin-top:16px"><div class="cnt"><button data-tm="${id}" aria-label="1例減らす">−</button><strong>${c}</strong><span>例 経験</span><button class="pl" data-tp="${id}" aria-label="1例追加">＋</button></div>
+ ${id==='abx'?abxBlock():''}
+ <label for="txn">${id==='abx'?'メモ':'自由記帳'}${(n.t||'').trim()?'':'<small>手技のコツ、使った器具・薬剤、指導医からの学び、反省点など</small>'}</label>
+ <textarea id="txn" data-txn="${id}" style="min-height:300px">${esc(n.t||'')}</textarea>
+ <div class="meta"><button class="chip" data-stamp="1">今日の日付を入れる</button><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span></div><div class="dbar">${id==='abx'?'':'<button class="addb donebtn" data-done="1">記載完了（＋1例）</button>'}<button class="chip backbtn" data-done="0">戻る</button></div>${id==='abx'?'':'<p class="note dnote">「記載完了」は経験症例として1例カウントします。勉強メモだけのときは「戻る」で保存されます。</p>'}</div></div>`}
+const H2ID=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>['dx-'+x[0].replace(/_/g,'-'),x[0]])));
+const GRP=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>[x[0],g[0]])));
+const hasNote=id=>{const n=S.notes[id];return n&&(n.cc||n.ex||n.tx)};
+const F=[['cc','主訴','症状・経過・身体所見など'],['ex','検査所見','血液・画像・内視鏡など'],['tx','治療法','初期対応・薬剤・処置・経過']];
+function detail(id){const n=S.notes[id]||{},c=S.dx[id]||0;
+ return `<div class="det"><p class="lead" style="margin:0 0 4px">${esc(GRP[id])}${c?'':' ・ まだ経験なし（勉強したことをメモできます）'}</p><h2>${esc(ALL[id])}</h2>
+ <div class="panel" style="margin-top:16px"><div class="cnt"><button data-dm="${id}" aria-label="1例減らす">−</button><strong>${c}</strong><span>例 経験</span><button class="pl" data-dp="${id}" aria-label="1例追加">＋</button></div>
+ ${F.map(([k,l,h])=>`<label for="f-${k}">${l}${(n[k]||'').trim()?'':`<small>${h}</small>`}</label><textarea id="f-${k}" data-f="${k}" data-nid="${id}">${esc(n[k]||'')}</textarea>`).join('')}
+ <div class="meta"><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span><span>${c?'診断ボードに「済」が付いています':'＋で経験例を追加できます'}</span></div><div class="dbar"><button class="addb donebtn" data-done="1">記載完了（＋1例）</button><button class="chip backbtn" data-done="0">戻る</button></div><p class="note dnote">「記載完了」は経験症例として1例カウントします。勉強メモだけのときは「戻る」で保存されます。</p>${id[0]==='x'?`<div class="exrow"><button class="chip" data-cdel="${id}">この疾患を削除</button></div>`:''}</div></div>`}
+function members(cid){const st=S.cc[cid]||{};return Object.keys(ALL).filter(d=>DMAP[d]!==undefined&&(S.dx[d]||0)>0&&(st[d]?st[d]!=='off':(DMAP[d]||'').split(' ').includes(cid)))}
+const MP=cid=>{S.map=S.map||{};const m=S.map[cid]||(S.map[cid]={pos:{},nodes:[],links:[]});m.pos=m.pos||{};m.nodes=m.nodes||[];m.links=m.links||[];return m};
+let sel=null,linking=null;
+function nodeIds(cid){return [...members(cid),...MP(cid).nodes.map(n=>n.id)]}
+function place(cid,ms){const m=MP(cid);let k=0;const used=Object.values(m.pos).map(p=>p[1]);
+ ms.forEach(d=>{if(!m.pos[d]){let y=24;while(used.some(u=>Math.abs(u-y)<64))y+=72;used.push(y);m.pos[d]=[0.6,y];k++}})}
+function tools(){const m=MP(curCC);
+ if(linking)return `<span>「${esc(label(linking))}」から → つなぐ先のカードをタップ</span><button data-t="cancel">やめる</button>`;
+ if(sel&&sel.k==='n'){const memo=sel.id[0]==='~',n=memo?m.nodes.find(x=>x.id===sel.id):null;
+  return `<b>${esc(label(sel.id))}</b><button data-t="link" class="pri">→ 矢印をつなぐ</button>${memo?`<input id="ti" data-ti="n" value="${esc(n?n.t:'')}" aria-label="メモ枠の文字">`:`<button data-t="open">詳細を開く</button>`}<button data-t="del">${memo?'削除':'この主訴から外す'}</button><button data-t="none">選択解除</button>`}
+ if(sel&&sel.k==='l'){const l=m.links[sel.i];if(!l)return'';
+  return `<b>${esc(label(l.a))} → ${esc(label(l.b))}</b><input id="ti" data-ti="l" value="${esc(l.t||'')}" placeholder="矢印のラベル（例：CTで遊離ガス）" aria-label="矢印のラベル"><button data-t="flip">向きを反転</button><button data-t="del">矢印を削除</button><button data-t="none">選択解除</button>`}
+ return `<span>カードはドラッグで自由に移動。タップで選択して「→ 矢印をつなぐ」。</span><button data-t="memo" class="pri">＋ メモ枠</button>`}
+function label(id){if(id[0]==='~'){const n=MP(curCC).nodes.find(x=>x.id===id);return n?n.t||'メモ':'メモ'}return ALL[id]||id}
+function nodeHtml(id){const m=MP(curCC),memo=id[0]==='~',p=memo?[(m.nodes.find(x=>x.id===id)||{}).x,(m.nodes.find(x=>x.id===id)||{}).y]:m.pos[id];
+ const on=(sel&&sel.k==='n'&&sel.id===id)||linking===id?' on':'';
+ if(memo){const n=m.nodes.find(x=>x.id===id);return `<div class="nd memo${on}" data-nd="${id}" style="left:${p[0]*100}%;top:${p[1]}px">${esc(n.t||'メモ')}</div>`}
+ const n=S.notes[id]||{},snip=(n.cc||'').trim();
+ return `<div class="nd${on}" data-nd="${id}" style="left:${p[0]*100}%;top:${p[1]}px"><b>${esc(ALL[id])}</b>${snip?`<p>${esc(snip.slice(0,40))}${snip.length>40?'…':''}</p>`:''}<small>${S.dx[id]}例${hasNote(id)?' ・ ✎':''}</small></div>`}
+function ccPage(){const ms=Object.fromEntries(CC.map(([c])=>[c,members(c)]));
+ if(!curCC||!CCN[curCC])curCC=(CC.find(([c])=>ms[c].length)||CC[0])[0];
+ const m=MP(curCC),mine=ms[curCC];place(curCC,mine);
+ const ids=[...mine,...m.nodes.map(n=>n.id)],H=Math.max(560,...ids.map(id=>(id[0]==='~'?(m.nodes.find(x=>x.id===id)||{}).y:m.pos[id][1])+160));
+ const any=Object.values(S.dx).some(x=>x>0);
+ const others=Object.keys(ALL).filter(d=>DMAP[d]!==undefined&&(S.dx[d]||0)>0&&!mine.includes(d));
+ return `<h2>主訴まとめ</h2><p class="lead">経験した疾患が主訴ごとに並びます。カードを自由に動かし、矢印でつないで鑑別の流れを作りましょう。上ほど緊急性が高い配置です。</p>
+ <div class="chips" role="group" aria-label="主訴">${CC.map(([c,nm])=>`<button class="chip${ms[c].length?'':' empty'}" data-cc="${c}" aria-pressed="${c===curCC}">${esc(nm)}<i>${ms[c].length}</i></button>`).join('')}</div>
+ ${any?'':`<div class="panel" style="margin-bottom:14px">まだ経験した疾患がありません。<button class="chip" data-go="dx" style="margin-left:8px">診断で例数を追加</button></div>`}
+ <div class="tools" id="tools">${tools()}</div>
+ <div class="cvwrap"><div class="cv" id="cv" style="height:${H}px"><div class="axis"><span>緊急性 高</span><i></i><span>緊急性 低</span></div><svg id="ar" aria-hidden="true"></svg>${ids.map(nodeHtml).join('')}</div></div>
+ ${others.length?`<div class="addrow"><select id="addsel" aria-label="この主訴に疾患を追加">${others.map(d=>`<option value="${d}">${esc(ALL[d])}</option>`).join('')}</select><button data-addcc="1">この主訴に追加</button></div>`:''}
+`}
+function clip(R,t){const cx=R.x+R.w/2,cy=R.y+R.h/2,dx=t[0]-cx,dy=t[1]-cy;if(!dx&&!dy)return[cx,cy];
+ const s=Math.min(dx?(R.w/2+5)/Math.abs(dx):1e9,dy?(R.h/2+5)/Math.abs(dy):1e9);return[cx+dx*s,cy+dy*s]}
+function drawArrows(){const cv=document.getElementById('cv'),svg=document.getElementById('ar');if(!cv||!svg)return;const m=MP(curCC);
+ const box=id=>{const e=cv.querySelector(`[data-nd="${id}"]`);return e&&{x:e.offsetLeft,y:e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}};
+ let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--ind)"/></marker><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--red)"/></marker></defs>';
+ m.links.forEach((l,i)=>{const A=box(l.a),B=box(l.b);if(!A||!B)return;
+  const p1=clip(A,[B.x+B.w/2,B.y+B.h/2]),p2=clip(B,[A.x+A.w/2,A.y+A.h/2]),on=sel&&sel.k==='l'&&sel.i===i,mx=(p1[0]+p2[0])/2,my=(p1[1]+p2[1])/2;
+  h+=`<g class="lk${on?' on':''}" data-li="${i}"><line class="hit" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}"/><line class="ln" x1="${p1[0]}" y1="${p1[1]}" x2="${p2[0]}" y2="${p2[1]}" marker-end="url(#${on?'ah2':'ah'})"/>${l.t?`<text class="lt" x="${mx}" y="${my-6}" text-anchor="middle">${esc(l.t)}</text>`:''}</g>`});
+ svg.innerHTML=h}
+const cvRO=new ResizeObserver(()=>drawArrows());
+function setTools(){const t=document.getElementById('tools');if(t)t.innerHTML=tools();document.querySelectorAll('.nd').forEach(e=>e.classList.toggle('on',(sel&&sel.k==='n'&&sel.id===e.dataset.nd)||linking===e.dataset.nd));drawArrows()}
+function tapNode(id){const m=MP(curCC);
+ if(linking){if(linking!==id&&!m.links.some(l=>l.a===linking&&l.b===id)){const a=linking;linking=null;change(()=>m.links.push({a,b:id,t:''}),'矢印をつなぎました');sel={k:'l',i:m.links.length-1};setTools();return}linking=null;setTools();return}
+ sel=sel&&sel.k==='n'&&sel.id===id?null:{k:'n',id};setTools()}
+function toolAct(a){const m=MP(curCC);
+ if(a==='cancel'){linking=null}
+ else if(a==='none'){sel=null}
+ else if(a==='memo'){const id='~'+Date.now().toString(36);change(()=>m.nodes.push({id,t:'検査・所見など',x:0.36,y:24}),'メモ枠を追加しました');sel={k:'n',id};render();setTimeout(()=>{const i=document.getElementById('ti');if(i){i.focus();i.select()}},0);return}
+ else if(a==='link'&&sel&&sel.k==='n'){linking=sel.id;sel=null}
+ else if(a==='open'&&sel){from='cc';location.hash='dx-'+sel.id.replace(/_/g,'-');return}
+ else if(a==='flip'&&sel&&sel.k==='l'){const l=m.links[sel.i];change(()=>{[l.a,l.b]=[l.b,l.a]},'矢印の向きを反転しました');return}
+ else if(a==='del'&&sel){const s0=sel;sel=null;
+  if(s0.k==='l')change(()=>m.links.splice(s0.i,1),'矢印を削除しました');
+  else if(s0.id[0]==='~')change(()=>{m.nodes=m.nodes.filter(n=>n.id!==s0.id);m.links=m.links.filter(l=>l.a!==s0.id&&l.b!==s0.id)},'メモ枠を削除しました');
+  else change(()=>{(S.cc[curCC]=S.cc[curCC]||{})[s0.id]='off';m.links=m.links.filter(l=>l.a!==s0.id&&l.b!==s0.id);delete m.pos[s0.id]},ALL[s0.id]+'：この主訴から外しました');return}
+ setTools()}
+let nq='';
+function notesPage(){const ids=Object.keys(ALL).filter(d=>GRP[d]&&hasNote(d));const q=nq.trim().toLowerCase();
+ const hit=ids.filter(d=>{if(!q)return true;const n=S.notes[d];return [ALL[d],n.cc,n.ex,n.tx].join(' ').toLowerCase().includes(q)});
+ return `<h2>疾患メモ一覧</h2><p class="lead">診断で書いた「主訴・検査所見・治療法」をまとめて見られます。タップで編集できます。</p>
+ <input class="srch" id="nsrch" type="search" placeholder="疾患名やキーワードで絞り込み" value="${esc(nq)}" aria-label="メモを検索">
+ <div id="nlist">${noteList(hit,ids.length)}</div>`}
+function noteList(hit,total){if(!total)return '<div class="panel">まだメモがありません。診断で疾患を開いて、主訴・検査所見・治療法を書くとここに並びます。<div class="exrow"><button class="chip" data-go="dx">診断を開く</button></div></div>';
+ if(!hit.length)return '<p class="note">一致するメモがありません。</p>';
+ return hit.map(d=>{const n=S.notes[d];return `<article class="nc" data-open="${d}" tabindex="0"><header><b>${esc(ALL[d])}</b><span>${esc(GRP[d])} ・ ${S.dx[d]||0}例${n.u?' ・ 更新 '+esc(n.u):''}</span></header>
+ ${F.map(([k,l])=>n[k]&&n[k].trim()?`<div><h4>${l}</h4><p>${esc(n[k])}</p></div>`:'').join('')}</article>`}).join('')}
+let ntimer;
+app.addEventListener('change',e=>{if(e.target.id!=='bkfile'||!e.target.files[0])return;const f=e.target.files[0];f.text().then(txt=>{const v=parseBk(txt);if(!v){bkMsg='このファイルは読み込めませんでした。';render();return}bkPend=v;bkMsg='';render()})});
+app.addEventListener('input',e=>{const t=e.target;
+ if(t.dataset.ti){const m=MP(curCC);if(t.dataset.ti==='n'&&sel){const n=m.nodes.find(x=>x.id===sel.id);if(n){n.t=t.value;const el=document.querySelector(`[data-nd="${sel.id}"]`);if(el)el.textContent=t.value||'メモ'}}else if(t.dataset.ti==='l'&&sel&&m.links[sel.i])m.links[sel.i].t=t.value;drawArrows();clearTimeout(ntimer);ntimer=setTimeout(save,700);return}
+ if(t.dataset.em){eMemo=t.value;return}
+ if(t.dataset.eidx){const e=S.endo[+t.dataset.eidx];if(e){e.m=t.value;clearTimeout(ntimer);ntimer=setTimeout(save,700)}return}
+ if(t.dataset.cn){cf.name=t.value;return}
+ if(t.dataset.ab){const k=t.dataset.ab;abxF[k]=t.value;if(k==='org'&&ORGS[t.value]){const [g,h]=ORGS[t.value];abxF.g=g;abxF.h=h;document.querySelectorAll('.sg').forEach(b=>{const on=abxF[b.dataset.af]===b.dataset.av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}return}
+ if(t.id==='nsrch'){nq=t.value;const ids=Object.keys(ALL).filter(d=>GRP[d]&&hasNote(d)),q=nq.trim().toLowerCase();document.getElementById('nlist').innerHTML=noteList(ids.filter(d=>{if(!q)return true;const n=S.notes[d];return [ALL[d],n.cc,n.ex,n.tx].join(' ').toLowerCase().includes(q)}),ids.length);return}
+ if(t.dataset.txn){const id=t.dataset.txn;S.txn=S.txn||{};S.txn[id]={t:t.value,u:today()};const st=document.getElementById('nstat');if(st)st.textContent='入力中…';clearTimeout(ntimer);ntimer=setTimeout(()=>{save();const st=document.getElementById('nstat');if(st)st.textContent='保存しました（'+today()+'）'},700);return}
+ if(t.dataset.ccn){S.ccn[t.dataset.ccn]=t.value;clearTimeout(ntimer);ntimer=setTimeout(save,700);return}
+ if(!t.dataset.f)return;const id=t.dataset.nid;
+ S.notes[id]=Object.assign(S.notes[id]||{},{[t.dataset.f]:t.value,u:today()});
+ const st=document.getElementById('nstat');if(st)st.textContent='入力中…';
+ clearTimeout(ntimer);ntimer=setTimeout(()=>{save();const st=document.getElementById('nstat');if(st)st.textContent='保存しました（'+today()+'）'},700)});
+function render(){rebuild();const v=location.hash.slice(1),did=H2ID[v],tid=H2T[v];
+ const bk=document.getElementById('back');bk.hidden=!(['endo','dx','tx','cc','map','matome','notes','backup'].includes(v)||did||tid);bk.textContent=tid?'← 治療':did?(from==='cc'?'← 主訴まとめ':from==='map'?'← 疾患マップ':from==='notes'?'← メモ一覧':'← 診断一覧'):(v==='map'||v==='cc')?'← まとめ':v==='notes'?'← 診断':'← ホーム';
+ if(v!=='cc'){sel=null;linking=null}if(v!=='backup')bkPend=null;if(v!=='endo')eEdit=-1;
+ app.innerHTML=v==='backup'?backupPage():v==='notes'?notesPage():tid?txDetail(tid):did?detail(did):v==='matome'?matome():v==='map'?mapPage():v==='cc'?ccPage():v==='endo'?endo():v==='dx'?board(DX,S.dx,'診断','疾患をタップして、経験例と学んだことをまとめましょう。',true):v==='tx'?board(TX,S.tx,'治療','かかわった治療・処置をタップして、例数と学んだことを記録しましょう。'):home();
+ const mpe=document.getElementById('mp');if(mpe){mapRO.disconnect();mapRO.observe(mpe);layoutMap();document.fonts&&document.fonts.ready.then(layoutMap)}
+ const cv=document.getElementById('cv');if(cv){cvRO.disconnect();cvRO.observe(cv);drawArrows()}}
+app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){linking=null;sel={k:'l',i:+lk.dataset.li};setTools();return}
+ if(e.target.closest('#cv')&&!e.target.closest('.nd')){if(sel||linking){sel=null;linking=null;setTools()}return}
+ const t=e.target.closest('button,[data-m],article[data-open]');if(!t)return;const v=location.hash.slice(1);
+ if(t.dataset.cc){curCC=t.dataset.cc;sel=null;linking=null;render()}
+ else if(t.dataset.t)toolAct(t.dataset.t);
+ else if(t.dataset.mex){mEx=t.dataset.mex==='1';mSel=null;render();scrollTo(0,0)}
+ else if(t.dataset.cat){mOff[t.dataset.cat]=!mOff[t.dataset.cat];render()}
+ else if(t.dataset.mt){const a=t.dataset.mt;if(a==='open'){from='map';location.hash='dx-'+mSel.replace(/_/g,'-')}else if(a==='reset'){const d=mSel;change(()=>{if(S.sc)delete S.sc[d]},ALL[d]+'：初期位置に戻しました')}else{mSel=null;render()}}
+ else if(t.dataset.mv){const d=t.dataset.d,k=t.dataset.mv;change(()=>{(S.cc[curCC]=S.cc[curCC]||{})[d]=k},ALL[d]+(k==='off'?'：この主訴から外しました':'：緊急性 '+(k==='hi'?'高':'低')+'へ'))}
+ else if(t.dataset.addcc){const d=document.getElementById('addsel').value;change(()=>{(S.cc[curCC]=S.cc[curCC]||{})[d]='un';const m=MP(curCC);delete m.pos[d]},ALL[d]+'：'+CCN[curCC]+'に追加')}
+ else if(t.dataset.go)location.hash=t.dataset.go;
+ else if(t.dataset.k){kind=t.dataset.k;render()}
+ else if(t.dataset.r){change(()=>S.endo.push({t:kind,r:t.dataset.r,d:today()}),(kind==='up'?'上部':'下部')+'：'+(t.dataset.r==='self'?'自分で施行':'見学・介助')+'を追加')}
+ else if(t.dataset.eedit){eEdit=eEdit===+t.dataset.eedit?-1:+t.dataset.eedit;render();setTimeout(()=>document.querySelector('.eedit')?.focus(),0)}
+ else if(t.dataset.eclose){clearTimeout(ntimer);save();const e=S.endo[eEdit];guard([e&&e.m],()=>{eEdit=-1;render();toast('保存しました')})}
+ else if(t.dataset.bk)bkAct(t.dataset.bk);
+ else if(t.dataset.cl)cloudAct(t.dataset.cl);
+ else if(t.dataset.done){clearTimeout(ntimer);save();const v=location.hash.slice(1),tid=H2T[v],did=H2ID[v],go=()=>{location.hash=tid?'tx':did?from:''},cnt=t.dataset.done==='1';
+  const texts=tid?[(S.txn&&S.txn[tid]||{}).t]:did?F.map(([k])=>(S.notes[did]||{})[k]):[];
+  guard(texts,()=>{if(cnt&&(tid||did)){const o=tid?S.tx:S.dx,id=tid||did;change(()=>{o[id]=(o[id]||0)+1},ALL[id]+'：保存して'+((o[id]||0)+1)+'例目をカウント');go()}else{toast('保存しました');go()}})}
+ else if(t.dataset.topen){location.hash='tx-'+t.dataset.topen.replace(/_/g,'-')}
+ else if(t.dataset.del)change(()=>S.endo.splice(+t.dataset.del,1),'記録を削除しました');
+ else if(t.dataset.open){from=v==='notes'?'notes':'dx';location.hash='dx-'+t.dataset.open.replace(/_/g,'-')}
+ else if(t.dataset.dp){const id=t.dataset.dp;change(()=>{S.dx[id]=(S.dx[id]||0)+1},ALL[id]+'：'+((S.dx[id]||0)+1)+'例目')}
+ else if(t.dataset.dm){const id=t.dataset.dm;change(()=>{S.dx[id]=Math.max(0,(S.dx[id]||0)-1)},ALL[id]+'：1例減らしました')}
+ else if(t.dataset.m){e.stopPropagation();const o=v==='dx'?S.dx:S.tx,id=t.dataset.m;change(()=>{o[id]=Math.max(0,(o[id]||0)-1)},ALL[id]+'：1例減らしました')}
+ else if(t.dataset.id){const id=t.dataset.id;clearTimeout(txTap.h);
+  if(txTap.id===id&&Date.now()-txTap.t<350){txTap={};location.hash='tx-'+id.replace(/_/g,'-');return}
+  txTap={id,t:Date.now(),h:setTimeout(()=>{txTap={};change(()=>{S.tx[id]=(S.tx[id]||0)+1},ALL[id]+'：'+((S.tx[id]||0)+1)+'例目')},330)}}
+ else if(t.dataset.tp){const id=t.dataset.tp;change(()=>{S.tx[id]=(S.tx[id]||0)+1},ALL[id]+'：'+((S.tx[id]||0)+1)+'例目')}
+ else if(t.dataset.tm){const id=t.dataset.tm;change(()=>{S.tx[id]=Math.max(0,(S.tx[id]||0)-1)},ALL[id]+'：1例減らしました')}
+ else if(t.dataset.copen){cf.open=!cf.open;render();if(cf.open)setTimeout(()=>document.getElementById('c-name')?.focus(),0)}
+ else if(t.dataset.cf){const k=t.dataset.cf,v=k==='k'?t.dataset.cv:+t.dataset.cv;cf[k]=v;document.querySelectorAll(`[data-cf="${k}"]`).forEach(b=>{const on=String(cf[k])===b.dataset.cv;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+ else if(t.dataset.cadd){const nm=cf.name.trim();if(!nm){toast('疾患名を入れてください');return}if(Object.values(ALL).includes(nm)){toast('同じ名前の疾患がすでにあります');return}
+  const c={id:'x'+Date.now().toString(36),name:nm,k:cf.k,f:cf.f,u:cf.u};cf={open:false,name:'',k:'o',f:.5,u:.5};change(()=>{S.custom=S.custom||[];S.custom.push(c)},nm+'を追加しました')}
+ else if(t.dataset.cdel){const id=t.dataset.cdel,nm=ALL[id];change(()=>{S.custom=(S.custom||[]).filter(c=>c.id!==id);delete S.dx[id];delete S.notes[id];Object.values(S.cc||{}).forEach(o=>delete o[id])},nm+'を削除しました');location.hash='dx'}
+ else if(t.dataset.drug){const x=DRUGS[+t.dataset.drug];abxF.drug=drugLabel(x);const i=document.getElementById('a-drug');if(i)i.value=abxF.drug;const dd=t.closest('details');if(dd)dd.open=false;document.getElementById('a-mg')?.focus()}
+ else if(t.dataset.af){const k=t.dataset.af,v=t.dataset.av;abxF[k]=abxF[k]===v?'':v;document.querySelectorAll(`.sg[data-af="${k}"]`).forEach(b=>{const on=abxF[k]===b.dataset.av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+ else if(t.dataset.abadd){const f=abxF;if(!f.drug.trim()&&!f.dis.trim()&&!f.org.trim()){toast('抗菌薬名・疾患名・菌名のどれかを入れてください');return}
+  const e={d:today(),drug:f.drug.trim(),mg:f.mg.trim(),n:f.n.trim(),dis:f.dis.trim(),org:f.org.trim(),g:f.g,h:f.h};abxF={drug:'',mg:'',n:'',dis:'',g:'',h:'',org:''};
+  change(()=>{S.abx=S.abx||[];S.abx.push(e);S.tx.abx=(S.tx.abx||0)+1},'抗菌薬治療：症例を追加しました')}
+ else if(t.dataset.abdel){const i=+t.dataset.abdel;change(()=>{S.abx.splice(i,1);S.tx.abx=Math.max(0,(S.tx.abx||0)-1)},'症例を削除しました')}
+ else if(t.dataset.stamp){const ta=document.getElementById('txn');if(ta){const d=today().replace(/-/g,'/'),pre=ta.value&&!ta.value.endsWith('\n')?'\n':'';ta.value+=pre+(ta.value?'\n':'')+'【'+d+'】';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}}});
+document.getElementById('back').onclick=()=>{const v=location.hash.slice(1);location.hash=v==='notes'?'dx':H2T[v]?'tx':H2ID[v]?from:(v==='map'||v==='cc')?'matome':''};
+const DEFS={ge:[.45,.05,.2,.45,.8],ileus:[.6,0,.6,.2,.7],inf:[.45,.25,.3,.6,.8],isch:[.6,.55,.4,.25,.85],divi:[.6,.05,.4,.7,.7],rect:[.1,.75,.5,.1,.6],
+ ulc:[.35,.8,.85,.05,.8],ev:[.1,.95,.95,.05,.95],divb:[.05,.8,.6,.05,.85],ac_e:[.15,.15,.3,.05,.1],ac_g:[.3,.3,.3,.05,.1],ac_c:[.25,.35,.3,.05,.1],
+ ec_e:[.02,.02,.1,0,.05],ec_g:[.04,.04,.1,0,.05],ec_c:[.03,.06,.1,0,.05],uc:[.35,.55,.35,.35,.35],cd:[.5,.2,.3,.45,.25],
+ perf_u:[.95,.1,.95,.5,.95],perf_l:[.9,.12,.95,.75,.9],strang:[.95,.1,.98,.4,.95],hernia:[.7,0,.8,.1,.9],volv:[.6,.05,.75,.1,.8],appe:[.7,0,.65,.65,.75],
+ sma:[.97,.3,.98,.2,.95],nomi:[.7,.35,.9,.3,.75],perit:[.95,0,.95,.85,.85],absc:[.5,0,.55,.85,.45],fb:[.2,.05,.5,0,.9],
+ gerd:[.2,0,.05,0,.2],mw:[.2,.55,.6,0,.9],agml:[.55,.45,.5,.05,.85],anis:[.8,0,.3,.05,.95],hp:[.05,0,.05,0,.05],polyp:[0,.1,.05,0,.05],
+ cdi:[.35,.1,.45,.65,.6],hem:[.1,.4,.15,0,.5],ibs:[.35,0,.05,0,.15],chol:[.45,0,.85,.9,.85],cc:[.7,0,.6,.75,.8],panc:[.85,0,.8,.45,.9],lc:[.1,.3,.3,.1,.05]};
+const FREQ={ge:.95,ileus:.7,inf:.8,isch:.6,divi:.7,rect:.25,ulc:.75,ev:.35,divb:.7,ac_e:.3,ac_g:.5,ac_c:.6,ec_e:.25,ec_g:.5,ec_c:.55,uc:.4,cd:.2,
+ perf_u:.3,perf_l:.3,strang:.3,hernia:.35,volv:.2,appe:.75,sma:.12,nomi:.1,perit:.25,absc:.25,fb:.2,gerd:.9,mw:.35,agml:.45,anis:.3,hp:.85,polyp:.9,cdi:.5,hem:.8,ibs:.85,chol:.55,cc:.7,panc:.6,lc:.5};
+const URG={ge:.2,ileus:.6,inf:.3,isch:.45,divi:.45,rect:.7,ulc:.88,ev:.97,divb:.7,ac_e:.3,ac_g:.25,ac_c:.35,ec_e:.1,ec_g:.1,ec_c:.1,uc:.45,cd:.35,
+ perf_u:.95,perf_l:.97,strang:.98,hernia:.9,volv:.85,appe:.8,sma:.99,nomi:.95,perit:.97,absc:.7,fb:.65,gerd:.05,mw:.6,agml:.55,anis:.35,hp:.05,polyp:.05,cdi:.45,hem:.3,ibs:.05,chol:.9,cc:.7,panc:.8,lc:.3};
+const BLEED=new Set(['ulc','ev','divb','rect','isch','mw','agml','hem','uc']);
+const IBD=new Set(['uc','cd']);
+const bl=d=>IBD.has(d)?'i':BLEED.has(d)?'b':'o';
+const CUST=['その他（自分で追加）',[]];DX.push(CUST);
+let cf={open:false,name:'',k:'o',f:.5,u:.5};
+function rebuild(){CUST[1].forEach(([id])=>{delete ALL[id];delete GRP[id];delete FREQ[id];delete URG[id];delete DMAP[id];delete H2ID['dx-'+id];BLEED.delete(id);IBD.delete(id)});
+ CUST[1]=(S.custom||[]).map(c=>[c.id,c.name]);
+ (S.custom||[]).forEach(c=>{ALL[c.id]=c.name;GRP[c.id]=CUST[0];FREQ[c.id]=c.f;URG[c.id]=c.u;DMAP[c.id]='';H2ID['dx-'+c.id]=c.id;if(c.k==='b')BLEED.add(c.id);if(c.k==='i')IBD.add(c.id)})}
+const cseg=(k,v,l)=>`<button class="sg${cf[k]===v?' on':''}" data-cf="${k}" data-cv="${v}" aria-pressed="${cf[k]===v}">${l}</button>`;
+function custTile(){return `<button class="dz addz" data-copen="1" aria-expanded="${cf.open}">${cf.open?'− 閉じる':'＋ 疾患を追加'}</button>`}
+function custForm(){return `<div class="panel cform"><label for="c-name">疾患名</label><input id="c-name" data-cn="1" value="${esc(cf.name)}" placeholder="例：好酸球性食道炎">
+ <div class="sgr"><span>種類</span>${cseg('k','b','出血系')}${cseg('k','i','IBD')}${cseg('k','o','それ以外')}</div>
+ <div class="sgr"><span>頻度</span>${cseg('f',.15,'稀')}${cseg('f',.5,'ふつう')}${cseg('f',.85,'よくある')}</div>
+ <div class="sgr"><span>緊急性</span>${cseg('u',.15,'低い')}${cseg('u',.5,'中くらい')}${cseg('u',.9,'高い')}</div>
+ <p class="note" style="margin:0">種類・頻度・緊急性は疾患マップでの色と位置に使います。</p>
+ <button class="addb" data-cadd="1">この疾患を追加</button></div>`}
+let mOff={},mSel=null;
+const sc=(d,a)=>a==='freq'?(FREQ[d]??.5):(URG[d]??.5),ten=v=>Math.round(v*10);
+const QN=[['tl','よくある・待てる'],['tr','よくある・緊急'],['bl','稀・待てる'],['br','稀だが緊急']];
+let mEx=false;
+function mapPage(){const ds=Object.keys(FREQ).filter(d=>ALL[d]&&(mEx||(S.dx[d]||0)>0||hasNote(d))&&!mOff[bl(d)]);
+ if(mSel&&!ds.includes(mSel))mSel=null;const n=ds.length,z=n<=10?1:n<=20?2:n<=30?3:4;
+ return `<h2>疾患マップ</h2><p class="lead">${mEx?'典型例を目安にした全疾患の配置です。経験していない疾患もタップして勉強メモを書けます。':'経験した疾患とメモを書いた疾患が、頻度と緊急性の決まった位置に自動で並びます。タップでメモが開きます。'}</p>
+ <div class="chips"><button class="chip leg" data-cat="b" aria-pressed="${!mOff.b}"><s class="bx b"></s>出血系</button><button class="chip leg" data-cat="i" aria-pressed="${!mOff.i}"><s class="bx i"></s>IBD</button><button class="chip leg" data-cat="o" aria-pressed="${!mOff.o}"><s class="bx o"></s>それ以外</button></div>
+ ${mEx?`<div class="tools exbar"><span><b>例</b>：全疾患を表示。濃い色は経験済み、淡い色はメモのみ（経験 ${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length} / ${Object.keys(FREQ).length} 疾患）。</span><button data-mex="0" class="pri">自分のマップに戻る</button></div>`:`<div class="tools" id="mtools">${mtools()}</div>`}
+ <div class="mapw"><div class="ylab"><span>common</span><b><i>↑</i><em>頻度</em></b><span>稀</span></div>
+ <div class="mp z${z}" id="mp"><i class="q1"></i><i class="q2"></i>${QN.map(([k,nm])=>`<u class="qt ${k}">${nm}</u>`).join('')}<svg id="ml" aria-hidden="true"></svg>
+ ${ds.map(d=>{const c=S.dx[d]||0;return `<div class="pt ${bl(d)}${c?' fill':hasNote(d)?' pale':''}${mSel===d?' on':''}" data-pt="${d}"><s></s>${esc(ALL[d])}${c?`<em>${c}</em>`:''}</div>`}).join('')}
+ ${n||mEx?'':`<div class="mempty"><p>まだマップに出ている疾患がありません。</p><p>診断で疾患の例数を追加すると、ここに自動で出てきます。</p><button class="chip" data-go="dx">診断を開く</button></div>`}</div>
+ <div class="xlab"><span>低い</span><b>緊急性 →</b><span>超緊急</span></div></div>
+ <div class="exrow">${mEx?'<button class="chip" data-mex="0">自分のマップに戻る</button>':'<button class="chip" data-mex="1">例を確認する</button>'}</div>
+ <p class="note">位置は典型例を目安にした、だいたいの頻度・緊急性です。重ならないように自動で並べ、ずれた札は細い線で本来の位置とつないでいます。赤は出血系、紫はIBD、緑はそれ以外。濃く塗られた疾患は経験済み（数字は例数）、淡く塗られた疾患は経験はないがメモを書いた疾患です。</p>`}
+function mtools(){if(!mSel)return '<span>疾患をタップすると、その疾患のメモ（主訴・検査所見・治療法）が開きます。</span>';
+ return `<b>${esc(ALL[mSel])}</b><span style="flex:1 1 140px">頻度 ${ten(sc(mSel,'freq'))} ・ 緊急性 ${ten(sc(mSel,'urg'))}（10段階）</span><button data-mt="open" class="pri">詳細を開く</button><button data-mt="none">選択解除</button>`}
+function layoutMap(){const mp=document.getElementById('mp'),svg=document.getElementById('ml');if(!mp||!svg)return;
+ const W=mp.clientWidth,H=mp.clientHeight,P=8;
+ const it=[...mp.querySelectorAll('.pt')].map((e,i)=>{const d=e.dataset.pt,ax=P+(.03+sc(d,'urg')*.94)*(W-2*P),ay=P+(.97-sc(d,'freq')*.94)*(H-2*P),w=e.offsetWidth,h=e.offsetHeight;
+  return {e,d,i,ax,ay,w,h,x:ax-w/2+((i%3)-1)*2,y:ay-h/2+((i%2)?1:-1)}});
+ const cl=o=>{o.x=Math.max(2,Math.min(W-o.w-2,o.x));o.y=Math.max(2,Math.min(H-o.h-2,o.y))};it.forEach(cl);
+ for(let k=0;k<1200;k++){let mv=false;
+  for(let a=0;a<it.length;a++)for(let b=a+1;b<it.length;b++){const A=it[a],B=it[b];
+   const ox=Math.min(A.x+A.w,B.x+B.w)-Math.max(A.x,B.x)+4,oy=Math.min(A.y+A.h,B.y+B.h)-Math.max(A.y,B.y)+3;
+   if(ox>0&&oy>0){mv=true;const ac=[A.x+A.w/2,A.y+A.h/2],bc=[B.x+B.w/2,B.y+B.h/2];
+    if(oy<ox*1.6){const s=ac[1]<bc[1]||(ac[1]===bc[1]&&A.i<B.i)?-1:1;A.y+=s*oy/2;B.y-=s*oy/2}else{const s=ac[0]<bc[0]||(ac[0]===bc[0]&&A.i<B.i)?-1:1;A.x+=s*ox/2;B.x-=s*ox/2}}}
+  if(k<200)it.forEach(o=>{o.x+=(o.ax-o.w/2-o.x)*.03;o.y+=(o.ay-o.h/2-o.y)*.03});
+  it.forEach(cl);if(!mv&&k>30)break}
+ let h='';it.forEach(o=>{o.e.style.left=o.x+'px';o.e.style.top=o.y+'px';o.e.style.visibility='visible';
+  const c={b:'#d23b26',i:'#7b3fa0',o:'#2f8f4e'}[bl(o.d)],nx=Math.max(o.x,Math.min(o.ax,o.x+o.w)),ny=Math.max(o.y,Math.min(o.ay,o.y+o.h));
+  if(Math.hypot(nx-o.ax,ny-o.ay)>5)h+=`<line x1="${o.ax}" y1="${o.ay}" x2="${nx}" y2="${ny}" stroke="${c}" stroke-width="1.2" opacity=".6"/>`;
+  h+=`<circle cx="${o.ax}" cy="${o.ay}" r="3.5" fill="${c}"/>`});
+ svg.innerHTML=h}
+const mapRO=new ResizeObserver(()=>layoutMap());
+app.addEventListener('click',e=>{const p=e.target.closest('.pt');if(!p)return;from='map';location.hash='dx-'+p.dataset.pt.replace(/_/g,'-')});
+
+let drag=null;
+app.addEventListener('pointerdown',e=>{const c=e.target.closest('.nd');if(!c||e.button>0)return;const cv=document.getElementById('cv');
+ drag={el:c,id:c.dataset.nd,x:e.clientX,y:e.clientY,ox:c.offsetLeft,oy:c.offsetTop,W:cv.clientWidth,on:false}});
+addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+ if(!drag.on){if(Math.hypot(dx,dy)<6)return;drag.on=true;drag.el.classList.add('drag')}
+ e.preventDefault();const L=Math.max(36,Math.min(drag.W-drag.el.offsetWidth,drag.ox+dx)),T=Math.max(0,drag.oy+dy);
+ drag.el.style.left=L/drag.W*100+'%';drag.el.style.top=T+'px';drag.nx=L/drag.W;drag.ny=T;drawArrows()},{passive:false});
+addEventListener('pointerup',()=>{if(!drag)return;const d=drag;drag=null;d.el.classList.remove('drag');
+ if(!d.on){tapNode(d.id);return}
+ const m=MP(curCC),x=Math.round(d.nx*1000)/1000,y=Math.round(d.ny);prev=JSON.stringify(S);
+ if(d.id[0]==='~'){const n=m.nodes.find(n=>n.id===d.id);if(n){n.x=x;n.y=y}}else m.pos[d.id]=[x,y];
+ save();const cv=document.getElementById('cv');if(cv&&y+160>cv.clientHeight)cv.style.height=(y+160)+'px';drawArrows()});
+addEventListener('pointercancel',()=>{if(drag){drag.el.classList.remove('drag');drag=null;render()}});
+addEventListener('hashchange',()=>{render();scrollTo(0,0)});
+render();
+sync.textContent='🔒 端末内に保存';
+(async()=>{try{if(!window.claude)return;const db=await claude.use('db'),u=await claude.use('user');if(!db||!u)return;const id=await u.id();if(!id)return;
+ const r=db.collection('data/users/'+id).doc('log');const snap=await r.get();const d=snap&&snap.exists?snap.data():null;
+ if(d&&Array.isArray(d.endo)){cloud={ref:r,data:JSON.parse(JSON.stringify(d))};if(!location.hash.slice(1))render()}}catch(e){}})();
+async function cloudAct(a){if(!cloud)return;const c=cloud;
+ if(a==='take'){change(()=>{S=c.data;S.dx=S.dx||{};S.tx=S.tx||{};S.notes=S.notes||{};S.cc=S.cc||{};S.ccn=S.ccn||{};S.map=S.map||{}},'以前の記録をこの端末に取り込みました')}
+ try{await c.ref.delete();cloud=null;toast(a==='take'?'取り込んで、クラウドの記録を削除しました':'クラウドの記録を削除しました')}catch(e){toast('クラウドの記録を削除できませんでした')}render()}
+}
+</script>
+<script>if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
