@@ -97,6 +97,12 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .bk{margin-bottom:14px;display:grid;gap:10px}.bk h3{margin:0;font-size:18px}.bkb{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.bkb .tile.big2{background:#0f5f6e;min-height:170px}.tile.sub2{background:var(--card);color:var(--ink);box-shadow:none;border:1.5px solid var(--line);min-height:110px}.tile.sub2 svg{opacity:.12}.tile.sub2 svg path,.tile.sub2 svg circle{stroke:var(--ink)}
 .cloudb{display:grid;gap:8px;margin-top:14px;background:light-dark(#fff6d6,#3a3418)}.cloudb span{font-size:14px}
 .priv{font-size:13px;color:var(--sub);margin:14px 0 0;line-height:1.6}
+.donebtn{display:grid;place-items:center;line-height:1.25;padding:8px 20px!important}.donebtn small{font-size:12px;font-weight:500;opacity:.85}
+.donebtn.study{background:#0f766e}
+.dz.st{background:light-dark(#e6f4f1,#123a35);border:2px solid #0f766e;border-style:solid}.dz .stl{position:absolute;right:8px;top:8px;font-size:11px;font-weight:900;color:#fff;background:#0f766e;border-radius:6px;padding:1px 6px}
+.nc.ex{border-left:6px solid var(--red)}.nc.stc{border-left:6px solid #0f766e;background:light-dark(#eef7f5,#14302c)}
+.kb{font-style:normal;font-size:12px;font-weight:900;border-radius:6px;padding:2px 8px;color:#fff}.kb.k1{background:var(--red)}.kb.k2{background:#0f766e}
+@media(max-width:600px){.top h1{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#sync{font-size:11px}}
 .dbar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:22px}.backbtn{min-height:50px;padding:0 26px;font-size:16px}.dnote{text-align:center;margin-top:8px}
 .donebtn{min-width:200px;padding:0 28px;background:var(--ind)}.donebtn.sm{min-width:0;min-height:44px;font-size:15px;padding:0 18px}
 .pov{position:fixed;inset:0;z-index:40;background:rgba(10,16,30,.5);display:grid;place-items:center;padding:16px}
@@ -349,7 +355,8 @@ function endo(){const L=kind==='up'?'上部消化管内視鏡':'下部消化管�
  <div class="hist"><h3>${esc(L)}の記録</h3>${rows.length?`<ul>${rows.map(([e,i])=>`<li class="er"><div class="eh"><span>${esc(e.d)}</span><span class="${e.r==='self'?'es':''}">${e.r==='self'?'自分で施行':'見学・介助'}</span><button class="emb${e.m?' has':''}" data-eedit="${i}" aria-label="メモ">✎ メモ</button><button class="del" data-del="${i}" aria-label="削除">✕</button></div>${eEdit===i?`<textarea class="eedit" data-eidx="${i}" aria-label="所見・メモ">${esc(e.m||'')}</textarea><button class="addb donebtn sm" data-eclose="1">記載完了</button>`:e.m?`<p>${esc(e.m)}</p>`:''}</li>`).join('')}</ul>`:'<p class="note">まだ記録がありません。上のボタンで追加できます。</p>'}</div></div>`}
 function board(list,obj,title,lead,dx){const [a,b]=done(list,obj);
  return `<h2>${title}</h2><p class="lead">${lead}</p><div style="display:flex;justify-content:space-between;font-size:14px"><span>経験済み ${a} / ${b}</span><span>${Math.round(a/b*100)}%</span></div><div class="bar"><i style="width:${a/b*100}%"></i></div>
- ${list.map(([g,items])=>`<div class="grp"><h3>${esc(g)}</h3><div class="grid">${items.map(([id,n])=>{const c=obj[id]||0;return dx?`<button class="dz${c?' on':''}" data-open="${id}" aria-label="${esc(n)} ${c}例">${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${hasNote(id)?'<span class="memo">✎ メモ</span>':''}</button>`:`<button class="dz${c?' on':''}" data-topen="${id}" aria-label="${esc(n)} ${c}例">${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${S.txn&&S.txn[id]&&S.txn[id].t?'<span class="memo2">✎</span>':''}</button>`}).join('')}${dx&&g===CUST[0]?custTile():''}</div>${dx&&g===CUST[0]&&cf.open?custForm():''}</div>`).join('')}
+ ${list.map(([g,items])=>`<div class="grp"><h3>${esc(g)}</h3><div class="grid">${items.map(([id,n])=>{const c=obj[id]||0;const st=!c&&(dx?hasNote(id):!!(S.txn&&S.txn[id]&&S.txn[id].t&&S.txn[id].t.trim()));
+ return dx?`<button class="dz${c?' on':st?' st':''}" data-open="${id}" aria-label="${esc(n)} ${c}例">${st?'<span class="stl">勉強</span>':''}${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${hasNote(id)?'<span class="memo">✎ メモ</span>':''}</button>`:`<button class="dz${c?' on':st?' st':''}" data-topen="${id}" aria-label="${esc(n)} ${c}例">${st?'<span class="stl">勉強</span>':''}${esc(n)}${c?`<span class="stamp">済</span><span class="n">${c}例</span>`:''}${S.txn&&S.txn[id]&&S.txn[id].t?'<span class="memo2">✎</span>':''}</button>`}).join('')}${dx&&g===CUST[0]?custTile():''}</div>${dx&&g===CUST[0]&&cf.open?custForm():''}</div>`).join('')}
 ${dx?`<div class="exrow"><button class="chip big" data-go="notes">疾患メモ一覧を見る（${Object.keys(S.notes).filter(hasNote).length}件）</button></div>`:''}
  <p class="note">${dx?'疾患をタップすると、経験例数と「主訴・検査所見・治療法」のまとめを記録できます。':'項目をタップするとページが開き、そこで例数の＋／−と記帳ができます。'}</p>`}
 const H2T=Object.fromEntries(TX.flatMap(g=>g[1].map(x=>['tx-'+x[0].replace(/_/g,'-'),x[0]])));
@@ -397,7 +404,7 @@ function txDetail(id){const c=S.tx[id]||0,n=(S.txn||{})[id]||{};
  ${id==='abx'?abxBlock():''}
  <label for="txn">${id==='abx'?'メモ':'自由記帳'}${(n.t||'').trim()?'':'<small>手技のコツ、使った器具・薬剤、指導医からの学び、反省点など</small>'}</label>
  <textarea id="txn" data-txn="${id}" style="min-height:300px">${esc(n.t||'')}</textarea>
- <div class="meta"><button class="chip" data-stamp="1">今日の日付を入れる</button><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span></div><div class="dbar">${id==='abx'?'':'<button class="addb donebtn" data-done="1">記載完了（＋1例）</button>'}<button class="chip backbtn" data-done="0">戻る</button></div>${id==='abx'?'':'<p class="note dnote">「記載完了」は経験症例として1例カウントします。勉強メモだけのときは「戻る」で保存されます。</p>'}</div></div>`}
+ <div class="meta"><button class="chip" data-stamp="1">今日の日付を入れる</button><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span></div><div class="dbar">${id==='abx'?'<button class="chip backbtn" data-done="0">戻る</button>':'<button class="addb donebtn" data-done="1">担当症例として記載完了<small>＋1例カウント</small></button><button class="addb donebtn study" data-done="0">勉強として記載完了<small>カウントしない</small></button>'}</div></div></div>`}
 const H2ID=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>['dx-'+x[0].replace(/_/g,'-'),x[0]])));
 const GRP=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>[x[0],g[0]])));
 const hasNote=id=>{const n=S.notes[id];return n&&(n.cc||n.ex||n.tx)};
@@ -406,7 +413,7 @@ function detail(id){const n=S.notes[id]||{},c=S.dx[id]||0;
  return `<div class="det"><p class="lead" style="margin:0 0 4px">${esc(GRP[id])}${c?'':' ・ まだ経験なし（勉強したことをメモできます）'}</p><h2>${esc(ALL[id])}</h2>
  <div class="panel" style="margin-top:16px"><div class="cnt"><button data-dm="${id}" aria-label="1例減らす">−</button><strong>${c}</strong><span>例 経験</span><button class="pl" data-dp="${id}" aria-label="1例追加">＋</button></div>
  ${F.map(([k,l,h])=>`<label for="f-${k}">${l}${(n[k]||'').trim()?'':`<small>${h}</small>`}</label><textarea id="f-${k}" data-f="${k}" data-nid="${id}">${esc(n[k]||'')}</textarea>`).join('')}
- <div class="meta"><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span><span>${c?'診断ボードに「済」が付いています':'＋で経験例を追加できます'}</span></div><div class="dbar"><button class="addb donebtn" data-done="1">記載完了（＋1例）</button><button class="chip backbtn" data-done="0">戻る</button></div><p class="note dnote">「記載完了」は経験症例として1例カウントします。勉強メモだけのときは「戻る」で保存されます。</p>${id[0]==='x'?`<div class="exrow"><button class="chip" data-cdel="${id}">この疾患を削除</button></div>`:''}</div></div>`}
+ <div class="meta"><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span><span>${c?'診断ボードに「済」が付いています':'＋で経験例を追加できます'}</span></div><div class="dbar"><button class="addb donebtn" data-done="1">担当症例として記載完了<small>＋1例カウント</small></button><button class="addb donebtn study" data-done="0">勉強として記載完了<small>カウントしない</small></button></div><p class="note dnote">担当した症例は「担当症例」、本や講義で学んだだけなら「勉強」で保存。一覧やマップで色が分かれます。</p>${id[0]==='x'?`<div class="exrow"><button class="chip" data-cdel="${id}">この疾患を削除</button></div>`:''}</div></div>`}
 function members(cid){const st=S.cc[cid]||{};return Object.keys(ALL).filter(d=>DMAP[d]!==undefined&&(S.dx[d]||0)>0&&(st[d]?st[d]!=='off':(DMAP[d]||'').split(' ').includes(cid)))}
 const MP=cid=>{S.map=S.map||{};const m=S.map[cid]||(S.map[cid]={pos:{},nodes:[],links:[]});m.pos=m.pos||{};m.nodes=m.nodes||[];m.links=m.links||[];return m};
 let sel=null,linking=null;
@@ -473,7 +480,7 @@ function notesPage(){const ids=Object.keys(ALL).filter(d=>GRP[d]&&hasNote(d));co
  <div id="nlist">${noteList(hit,ids.length)}</div>`}
 function noteList(hit,total){if(!total)return '<div class="panel">まだメモがありません。診断で疾患を開いて、主訴・検査所見・治療法を書くとここに並びます。<div class="exrow"><button class="chip" data-go="dx">診断を開く</button></div></div>';
  if(!hit.length)return '<p class="note">一致するメモがありません。</p>';
- return hit.map(d=>{const n=S.notes[d];return `<article class="nc" data-open="${d}" tabindex="0"><header><b>${esc(ALL[d])}</b><span>${esc(GRP[d])} ・ ${S.dx[d]||0}例${n.u?' ・ 更新 '+esc(n.u):''}</span></header>
+ return hit.map(d=>{const n=S.notes[d];return `<article class="nc ${S.dx[d]?'ex':'stc'}" data-open="${d}" tabindex="0"><header><em class="kb ${S.dx[d]?'k1':'k2'}">${S.dx[d]?'担当 '+S.dx[d]+'例':'勉強'}</em><b>${esc(ALL[d])}</b><span>${esc(GRP[d])}${n.u?' ・ 更新 '+esc(n.u):''}</span></header>
  ${F.map(([k,l])=>n[k]&&n[k].trim()?`<div><h4>${l}</h4><p>${esc(n[k])}</p></div>`:'').join('')}</article>`}).join('')}
 let ntimer;
 app.addEventListener('change',e=>{if(e.target.id!=='bkfile'||!e.target.files[0])return;const f=e.target.files[0];f.text().then(txt=>{const v=parseBk(txt);if(!v){bkMsg='このファイルは読み込めませんでした。';render();return}bkPend=v;bkMsg='';render()})});
@@ -515,7 +522,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){l
  else if(t.dataset.cl)cloudAct(t.dataset.cl);
  else if(t.dataset.done){clearTimeout(ntimer);save();const v=location.hash.slice(1),tid=H2T[v],did=H2ID[v],go=()=>{location.hash=tid?'tx':did?from:''},cnt=t.dataset.done==='1';
   const texts=tid?[(S.txn&&S.txn[tid]||{}).t]:did?F.map(([k])=>(S.notes[did]||{})[k]):[];
-  guard(texts,()=>{if(cnt&&(tid||did)){const o=tid?S.tx:S.dx,id=tid||did;change(()=>{o[id]=(o[id]||0)+1},ALL[id]+'：保存して'+((o[id]||0)+1)+'例目をカウント');go()}else{toast('保存しました');go()}})}
+  guard(texts,()=>{if(cnt&&(tid||did)){const o=tid?S.tx:S.dx,id=tid||did;change(()=>{o[id]=(o[id]||0)+1},ALL[id]+'：保存して'+((o[id]||0)+1)+'例目をカウント');go()}else{toast(tid||did?'勉強メモとして保存しました':'保存しました');go()}})}
  else if(t.dataset.topen){location.hash='tx-'+t.dataset.topen.replace(/_/g,'-')}
  else if(t.dataset.del)change(()=>S.endo.splice(+t.dataset.del,1),'記録を削除しました');
  else if(t.dataset.open){from=v==='notes'?'notes':'dx';location.hash='dx-'+t.dataset.open.replace(/_/g,'-')}
