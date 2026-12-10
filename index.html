@@ -80,6 +80,7 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .dtab h4{margin:10px 2px 4px;font-size:13px;color:var(--sub)}
 .drow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;width:100%;text-align:left;min-height:44px;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 4px;font-size:14px}
 .drow b{font-weight:700}.drow span{color:var(--sub);font-size:13px}.drow em{font-style:normal;font-weight:900;color:var(--ind);font-size:13px;white-space:nowrap}
+.drow.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .drow:hover{background:var(--card)}
 .chip.big{min-height:52px;padding:0 24px;font-size:16px;background:var(--ind);border-color:var(--ind);color:#fff}
 .srch{width:100%;min-height:48px;font-size:16px;font-family:inherit;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;margin-bottom:14px}
@@ -305,8 +306,7 @@ const DX=[
 const TX=[
  ['内視鏡的止血',[['clip','クリップ止血'],['coag','焼灼止血'],['epi','局注止血'],['evl','EVL'],['eis','EIS']]],
  ['内視鏡治療',[['poly','ポリペクトミー / CSP'],['emr','EMR'],['esd','ESD'],['stent','消化管ステント']]],
- ['薬物治療',[['abx','抗菌薬治療'],['ibdrx','IBD治療薬'],['chemo','化学療法']]],
- ['消化器の一般薬',[['ppi','酸分泌抑制薬（PPI・P-CAB）'],['hpe','ピロリ除菌'],['lax','便秘薬・緩下剤']]],
+ ['薬物治療',[['abx','抗菌薬治療'],['ibdrx','IBD治療薬'],['chemo','化学療法'],['gen','一般薬（PPI・除菌・便秘薬など）']]],
  ['処置・管理',[['ileustube','イレウス管挿入'],['ngt','胃管挿入'],['tpn','絶食・輸液管理'],['tf','輸血']]]];
 const CC=[['abd','腹痛'],['hem','吐血・黒色便'],['mel','下血・血便'],['vom','悪心・嘔吐'],['dia','下痢'],['dis','腹部膨満'],['fev','発熱'],['jau','黄疸'],['dys','嚥下困難・つかえ感'],['hb','胸やけ・心窩部不快'],['bow','便通異常'],['wt','体重減少・貧血'],['scr','無症状（検診・精査）']];
 const DMAP={ge:'abd vom dia fev',ileus:'abd vom dis',inf:'dia abd fev mel',isch:'abd mel',divi:'abd fev',rect:'mel',ulc:'hem abd wt',ev:'hem',divb:'mel',
@@ -341,7 +341,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.10-40</p>`}
+ <p class="ver">バージョン 2026.12.10-41</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -439,17 +439,23 @@ function abxBlock(){const L=S.abx||[];const cnts={};L.forEach(e=>{const k=gab(e.
  <h3>記録した症例 <small>${L.length}件${Object.keys(cnts).length?' ・ '+Object.entries(cnts).map(([k,n])=>`${k} ${n}`).join(' ・ '):''}</small></h3>
  ${L.length?`<ul class="al">${L.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li><span class="gb ${e.g==='+'?'gp':e.g==='-'?'gn':''}">${esc(gab(e.g,e.h)||'—')}</span><div><b>${esc(e.drug||'（薬剤名なし）')}</b>${doseT(e)?` <span class="ds">${esc(doseT(e))}</span>`:''}<p>${esc(e.dis||'疾患名なし')} ・ ${esc(e.org||'菌名なし')}${e.g||e.h?`（${e.g?'グラム'+GS[e.g]:''}${e.h?SH[e.h]:''}）`:''}</p><small>${esc(e.d)}</small></div><button class="del" data-abdel="${i}" aria-label="削除">✕</button></li>`).join('')}</ul>`:'<p class="note">まだ症例がありません。上のフォームから追加できます。</p>'}
  </div>`}
+const GEN=[['酸分泌抑制薬','タケキャブ','ボノプラザン（P-CAB）'],['酸分泌抑制薬','ネキシウム','エソメプラゾール'],['酸分泌抑制薬','タケプロン','ランソプラゾール'],['酸分泌抑制薬','パリエット','ラベプラゾール'],['酸分泌抑制薬','ガスター','ファモチジン（H2RA）'],
+ ['ピロリ除菌','ボノサップ','一次除菌（ボノプラザン＋AMPC＋CAM）'],['ピロリ除菌','ボノピオン','二次除菌（ボノプラザン＋AMPC＋MNZ）'],
+ ['便秘薬・腸管洗浄','酸化マグネシウム','浸透圧性下剤'],['便秘薬・腸管洗浄','モビコール','ポリエチレングリコール'],['便秘薬・腸管洗浄','アミティーザ','ルビプロストン'],['便秘薬・腸管洗浄','リンゼス','リナクロチド'],['便秘薬・腸管洗浄','グーフィス','エロビキシバット'],['便秘薬・腸管洗浄','プルゼニド','センノシド（刺激性）'],['便秘薬・腸管洗浄','ラキソベロン','ピコスルファート（刺激性）'],['便秘薬・腸管洗浄','モビプレップ / ニフレック','腸管洗浄剤'],
+ ['制吐・消化管運動','プリンペラン','メトクロプラミド'],['制吐・消化管運動','ナウゼリン','ドンペリドン'],['制吐・消化管運動','ガスモチン','モサプリド'],
+ ['粘膜保護・整腸・止痢','ムコスタ','レバミピド'],['粘膜保護・整腸・止痢','アルロイドG','アルギン酸ナトリウム'],['粘膜保護・整腸・止痢','ビオフェルミン','整腸剤'],['粘膜保護・整腸・止痢','ロペミン','ロペラミド']];
+function genBlock(){return `<details class="dref" style="margin:4px 0 14px"><summary>一般薬の一覧を見る（タップでメモに追加）</summary><div class="dtab">${[...new Set(GEN.map(x=>x[0]))].map(g=>`<h4>${esc(g)}</h4>${GEN.map((x,i)=>[x,i]).filter(([x])=>x[0]===g).map(([x,i])=>`<button class="drow g2" data-gen="${i}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}`).join('')}</div></details>`}
 function txDetail(id){const c=S.tx[id]||0,n=(S.txn||{})[id]||{};
  return `<div class="det"><p class="lead" style="margin:0 0 4px">治療 ・ ${esc(TGRP[id])}</p><h2>${esc(ALL[id])}</h2>
  <div class="panel" style="margin-top:16px"><div class="cnt"><button data-tm="${id}" aria-label="1例減らす">−</button><strong>${c}</strong><span>例 経験</span><button class="pl" data-tp="${id}" aria-label="1例追加">＋</button></div>
- ${id==='abx'?abxBlock():''}
+ ${id==='abx'?abxBlock():id==='gen'?genBlock():''}
  <label for="txn">${id==='abx'?'メモ':'自由記帳'}${(n.t||'').trim()?'':'<small>手技のコツ、使った器具・薬剤、指導医からの学び、反省点など</small>'}</label>
  <textarea id="txn" data-txn="${id}" style="min-height:300px">${esc(n.t||'')}</textarea>
  <div class="meta"><button class="chip" data-stamp="1">今日の日付を入れる</button><span id="nstat">${n.u?'最終更新 '+esc(n.u):'入力すると自動で保存されます'}</span></div><div class="dbar">${id==='abx'?'<button class="chip backbtn" data-done="0">戻る</button>':'<button class="addb donebtn" data-done="1">担当症例として記載完了<small>＋1例カウント</small></button><button class="addb donebtn study" data-done="0">勉強として記載完了<small>カウントしない</small></button>'}</div></div></div>`}
 const H2ID=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>['dx-'+x[0].replace(/_/g,'-'),x[0]])));
 const GRP=Object.fromEntries(DX.flatMap(g=>g[1].map(x=>[x[0],g[0]])));
 const hasNote=id=>{const n=S.notes[id];return !!(n&&n.m&&n.m.trim())};
-function migNotes(){let ch=false;Object.entries(S.notes||{}).forEach(([id,n])=>{if(n&&(n.cc!=null||n.ex!=null||n.tx!=null)){const parts=[['cc','主訴'],['ex','検査所見'],['tx','治療法']].filter(([k])=>n[k]&&n[k].trim());
+function migNotes(){let ch=false;[['ppi','酸分泌抑制薬'],['hpe','ピロリ除菌'],['lax','便秘薬']].forEach(([k,l])=>{if(S.tx&&S.tx[k]){S.tx.gen=(S.tx.gen||0)+S.tx[k];delete S.tx[k];ch=true}if(S.txn&&S.txn[k]){const o=S.txn[k].t||'';if(o.trim()){S.txn.gen=S.txn.gen||{t:''};S.txn.gen.t=[S.txn.gen.t,'【'+l+'】'+o].filter(Boolean).join('\n');S.txn.gen.u=S.txn[k].u||today()}delete S.txn[k];ch=true}});Object.entries(S.notes||{}).forEach(([id,n])=>{if(n&&(n.cc!=null||n.ex!=null||n.tx!=null)){const parts=[['cc','主訴'],['ex','検査所見'],['tx','治療法']].filter(([k])=>n[k]&&n[k].trim());
  const old=parts.length===1&&!n.m?n[parts[0][0]].trim():parts.map(([k,l])=>'【'+l+'】'+n[k].trim()).join('\n');n.m=[n.m,old].filter(x=>x&&x.trim()).join('\n');delete n.cc;delete n.ex;delete n.tx;ch=true}});if(ch)save()}
 const F=[['cc','主訴','症状・経過・身体所見など'],['ex','検査所見','血液・画像・内視鏡など'],['tx','治療法','初期対応・薬剤・処置・経過']];
 function detail(id){const n=S.notes[id]||{},c=S.dx[id]||0;
@@ -611,6 +617,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){l
  else if(t.dataset.cadd){const nm=cf.name.trim();if(!nm){toast('疾患名を入れてください');return}if(Object.values(ALL).includes(nm)){toast('同じ名前の疾患がすでにあります');return}
   const c={id:'x'+Date.now().toString(36),name:nm,k:cf.k,f:cf.f,u:cf.u};cf={open:false,name:'',k:'o',f:.5,u:.5};change(()=>{S.custom=S.custom||[];S.custom.push(c)},nm+'を追加しました')}
  else if(t.dataset.cdel){const id=t.dataset.cdel,nm=ALL[id];change(()=>{S.custom=(S.custom||[]).filter(c=>c.id!==id);delete S.dx[id];delete S.notes[id];Object.values(S.cc||{}).forEach(o=>delete o[id])},nm+'を削除しました');location.hash='dx'}
+ else if(t.dataset.gen){const x=GEN[+t.dataset.gen],ta=document.getElementById('txn');if(ta){ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+x[1]+'（'+x[2]+'）：';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));toast(x[1]+'をメモに追加しました')}}
  else if(t.dataset.drug){const x=DRUGS[+t.dataset.drug];abxF.drug=drugLabel(x);const i=document.getElementById('a-drug');if(i)i.value=abxF.drug;const dd=t.closest('details');if(dd)dd.open=false;document.getElementById('a-mg')?.focus()}
  else if(t.dataset.af){const k=t.dataset.af,v=t.dataset.av;abxF[k]=abxF[k]===v?'':v;document.querySelectorAll(`.sg[data-af="${k}"]`).forEach(b=>{const on=abxF[k]===b.dataset.av;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
  else if(t.dataset.abadd){const f=abxF;if(!f.drug.trim()&&!f.dis.trim()&&!f.org.trim()){toast('抗菌薬名・疾患名・菌名のどれかを入れてください');return}
