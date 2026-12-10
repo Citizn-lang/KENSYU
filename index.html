@@ -305,7 +305,8 @@ const DX=[
 const TX=[
  ['内視鏡的止血',[['clip','クリップ止血'],['coag','焼灼止血'],['epi','局注止血'],['evl','EVL'],['eis','EIS']]],
  ['内視鏡治療',[['poly','ポリペクトミー / CSP'],['emr','EMR'],['esd','ESD'],['stent','消化管ステント']]],
- ['薬物治療',[['abx','抗菌薬治療'],['ibdrx','IBD治療薬'],['chemo','化学療法'],['hpe','ピロリ除菌'],['ppi','酸分泌抑制薬（PPI・P-CAB）']]],
+ ['薬物治療',[['abx','抗菌薬治療'],['ibdrx','IBD治療薬'],['chemo','化学療法']]],
+ ['消化器の一般薬',[['ppi','酸分泌抑制薬（PPI・P-CAB）'],['hpe','ピロリ除菌'],['lax','便秘薬・緩下剤']]],
  ['処置・管理',[['ileustube','イレウス管挿入'],['ngt','胃管挿入'],['tpn','絶食・輸液管理'],['tf','輸血']]]];
 const CC=[['abd','腹痛'],['hem','吐血・黒色便'],['mel','下血・血便'],['vom','悪心・嘔吐'],['dia','下痢'],['dis','腹部膨満'],['fev','発熱'],['jau','黄疸'],['dys','嚥下困難・つかえ感'],['hb','胸やけ・心窩部不快'],['bow','便通異常'],['wt','体重減少・貧血'],['scr','無症状（検診・精査）']];
 const DMAP={ge:'abd vom dia fev',ileus:'abd vom dis',inf:'dia abd fev mel',isch:'abd mel',divi:'abd fev',rect:'mel',ulc:'hem abd wt',ev:'hem',divb:'mel',
@@ -340,7 +341,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.10-39</p>`}
+ <p class="ver">バージョン 2026.12.10-40</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
