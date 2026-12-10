@@ -82,6 +82,17 @@ h2{font-size:clamp(28px,5vw,40px);line-height:1.1;margin:0 0 6px;font-weight:900
 .drow b{font-weight:700}.drow span{color:var(--sub);font-size:13px}.drow em{font-style:normal;font-weight:900;color:var(--ind);font-size:13px;white-space:nowrap}
 .tpc{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:2px 0 12px}.tpc span{font-weight:900;font-size:14px;color:var(--ind);margin-right:2px}.tpc .chip{min-height:40px;font-size:14px;background:light-dark(#eef2fb,#1c2742);border-color:light-dark(#c9d4ee,#33456e)}
 .pbox.tbox{max-width:640px;border-top-color:var(--ind);text-align:left}.tbody h4{margin:14px 0 4px;font-size:15px;color:var(--ind)}.tbody ul{margin:0;padding-left:1.2em;display:grid;gap:5px}.pbox .tbody ul{list-style:disc;display:block;margin:0 0 4px;padding-left:1.4em}.pbox .tbody li{font-size:15px;line-height:1.6;background:none;display:list-item;padding:0;border-radius:0;margin:0 0 5px}.pbox .tbody li b{color:var(--ink);font-size:inherit}.tnote{font-size:12.5px;color:var(--sub);background:var(--card);border-radius:8px;padding:8px 10px;margin:14px 0 12px}
+.abs{margin:4px 0 16px}.absh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.absh b{font-size:18px}.absh span{font-size:14px;color:var(--sub);font-weight:700}
+.abs .bar{margin:6px 0 8px}
+.abtw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.abt{width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}.abt thead th{position:sticky;top:0;background:var(--card);text-align:left;font-size:12px;color:var(--sub);padding:6px 8px;border-bottom:2px solid var(--line)}
+.abt thead th:first-child{width:8.5em}.abt tbody th{text-align:left;vertical-align:top;padding:5px 7px;border-bottom:1px solid var(--line);background:var(--bg)}.abt tbody th b{display:block;font-size:13.5px;line-height:1.3}.abt tbody th span{display:block;font-size:11.5px;color:var(--sub);font-weight:500;line-height:1.3}.abt tbody th em{font-style:normal;font-size:11px;font-weight:900;color:var(--ind)}
+.abt td{vertical-align:top;padding:3px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.abt td textarea{width:100%;min-height:32px;border:0;border-radius:6px;background:transparent;resize:none;font-size:13.5px;line-height:1.4;font-family:inherit;color:var(--ink);padding:5px 6px;overflow:hidden;display:block}
+.abt td.todo textarea{background:light-dark(#fff7d6,#3a3418)}.abt td.todo textarea::placeholder{color:#b08800;font-weight:700}.abt td textarea:focus{outline:2px solid var(--ind);background:var(--bg)}
+.abcase{border:1.5px solid var(--line);border-radius:12px;padding:0 12px;margin:6px 0 16px}.abcase>summary{min-height:48px;display:flex;align-items:center;font-weight:700;color:var(--ind);cursor:pointer}.abcase[open]{padding-bottom:12px}
+@media (max-width:699px){.abt thead th:first-child{width:6.6em}.abt tbody th span{display:none}.abt tbody th b{font-size:12px}.abt td textarea{font-size:12.5px;padding:4px}.abt td.todo textarea::placeholder{font-size:0}.abt td.todo textarea::placeholder{color:transparent}.abt td.todo{position:relative}.abt td.todo::after{content:"？";position:absolute;left:10px;top:8px;color:#b08800;font-weight:900;pointer-events:none}.abt td.todo:focus-within::after{display:none}}
+@media (orientation:landscape) and (max-height:520px){.abt tbody th span{display:none}.abt tbody th{padding:3px 7px}.abt td textarea{min-height:28px;padding:3px 6px}}
 .drow.g2{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
 .drow:hover{background:var(--card)}
 .chip.big{min-height:52px;padding:0 24px;font-size:16px;background:var(--ind);border-color:var(--ind);color:#fff}
@@ -343,7 +354,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.10-43</p>`}
+ <p class="ver">バージョン 2026.12.10-45</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -424,9 +435,21 @@ const GS={'+':'陽性','-':'陰性'},SH={coc:'球菌',rod:'桿菌'};
 const gab=(g,h)=>g&&h?'G'+(g==='+'?'P':'N')+(h==='coc'?'C':'R'):g?'G'+(g==='+'?'P':'N'):h?SH[h]:'';
 let abxF={drug:'',mg:'',n:'',dis:'',g:'',h:'',org:''};
 const doseT=e=>(e.mg?e.mg+'mg':'')+(e.n?' ×'+e.n:'');
+const ABX_CORE=['ABPC/SBT','TAZ/PIPC','CEZ','CMZ','CTRX','CFPM','MEPM','LVFX','MNZ','VCM','VCM（po）','FDX'];
+const ABSN={'ABPC/SBT':'スルバシリン','MNZ':'メトロニダゾール','VCM':'バンコマイシン（点滴）','VCM（po）':'バンコマイシン（内服）','AMPC':'サワシリン'};const absn=x=>ABSN[x[3]]||x[1];
+const ABF=[['dose','用量'],['dis','対象疾患'],['org','対応菌種']];
+function abxRows(){const extra=(S.abxRows||[]).filter(a=>!ABX_CORE.includes(a));return [...ABX_CORE,...extra].map(a=>DRUGS.find(x=>x[3]===a)).filter(Boolean)}
+function abxStudy(){const R=abxRows(),st=S.abxs||{},tot=R.length*3,done=R.reduce((n,x)=>n+ABF.filter(([k])=>(st[x[3]]||{})[k]&&st[x[3]][k].trim()).length,0);
+ const rest=DRUGS.filter(x=>!R.includes(x));
+ const cell=(x,k,l)=>{const v=(st[x[3]]||{})[k]||'';return `<td class="${v.trim()?'ok':'todo'}"><textarea rows="1" data-as="${esc(x[3])}" data-ak="${k}" placeholder="？ 調べて記入" aria-label="${esc(x[1])}の${l}">${esc(v)}</textarea></td>`};
+ return `<div class="abs"><div class="absh"><b>抗菌薬 勉強シート</b><span>埋まった項目 ${done} / ${tot}</span></div><div class="bar"><i style="width:${tot?done/tot*100:0}%"></i></div>
+ <p class="note" style="margin:0 0 8px">黄色い「？」のマスが、まだ調べていない項目です。用量・対象疾患・対応菌種を調べて埋めていきましょう。</p>
+ <div class="abtw"><table class="abt"><thead><tr><th>抗菌薬</th><th>用量</th><th>対象疾患</th><th>対応菌種</th></tr></thead><tbody>
+ ${R.map(x=>`<tr><th scope="row"><b>${esc(absn(x))}</b><span>${esc(x[2])}</span><em>${esc(x[3])}</em></th>${ABF.map(([k,l])=>cell(x,k,l)).join('')}</tr>`).join('')}</tbody></table></div>
+ ${rest.length?`<div class="addrow"><select id="abadd" aria-label="抗菌薬を表に追加">${rest.map(x=>`<option value="${esc(x[3])}">${esc(x[1])}（${esc(x[3])}）</option>`).join('')}</select><button data-abrow="1">表に追加</button></div>`:''}</div>`}
 function abxBlock(){const L=S.abx||[];const cnts={};L.forEach(e=>{const k=gab(e.g,e.h);if(k)cnts[k]=(cnts[k]||0)+1});
  const seg=(k,v,l)=>`<button class="sg${abxF[k]===v?' on':''}" data-af="${k}" data-av="${v}" aria-pressed="${abxF[k]===v}">${l}</button>`;
- return `<div class="abx"><h3>症例を追加</h3>
+ return `${abxStudy()}<details class="abx abcase"><summary>担当症例を記録する（任意）${L.length?`・${L.length}件`:''}</summary><h3>症例を追加</h3>
  <div class="af"><label>抗菌薬名<input id="a-drug" data-ab="drug" list="dl-drug" value="${esc(abxF.drug)}" placeholder="例：スルバシリン（入力で候補が出ます）"></label>
  <details class="dref"><summary>抗菌薬一覧から選ぶ（商品名・一般名・略語）</summary><div class="dtab">${[...new Set(DRUGS.map(x=>x[0]))].map(g=>`<h4>${esc(g)}</h4>${DRUGS.map((x,i)=>[x,i]).filter(([x])=>x[0]===g).map(([x,i])=>`<button class="drow" data-drug="${i}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span><em>${esc(x[3])}</em></button>`).join('')}`).join('')}</div></details>
  <div class="dose"><span>投与量</span><input id="a-mg" data-ab="mg" inputmode="decimal" value="${esc(abxF.mg)}" placeholder="1000" aria-label="1回量 mg"><em>mg</em><em>×</em><input id="a-n" data-ab="n" inputmode="numeric" value="${esc(abxF.n)}" placeholder="3" aria-label="1日の回数"><em>回/日</em></div>
@@ -440,7 +463,7 @@ function abxBlock(){const L=S.abx||[];const cnts={};L.forEach(e=>{const k=gab(e.
  <datalist id="dl-org">${Object.keys(ORGS).map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
  <h3>記録した症例 <small>${L.length}件${Object.keys(cnts).length?' ・ '+Object.entries(cnts).map(([k,n])=>`${k} ${n}`).join(' ・ '):''}</small></h3>
  ${L.length?`<ul class="al">${L.map((e,i)=>[e,i]).reverse().map(([e,i])=>`<li><span class="gb ${e.g==='+'?'gp':e.g==='-'?'gn':''}">${esc(gab(e.g,e.h)||'—')}</span><div><b>${esc(e.drug||'（薬剤名なし）')}</b>${doseT(e)?` <span class="ds">${esc(doseT(e))}</span>`:''}<p>${esc(e.dis||'疾患名なし')} ・ ${esc(e.org||'菌名なし')}${e.g||e.h?`（${e.g?'グラム'+GS[e.g]:''}${e.h?SH[e.h]:''}）`:''}</p><small>${esc(e.d)}</small></div><button class="del" data-abdel="${i}" aria-label="削除">✕</button></li>`).join('')}</ul>`:'<p class="note">まだ症例がありません。上のフォームから追加できます。</p>'}
- </div>`}
+ </details>`}
 const GEN=[['酸分泌抑制薬','タケキャブ','ボノプラザン（P-CAB）'],['酸分泌抑制薬','ネキシウム','エソメプラゾール'],['酸分泌抑制薬','タケプロン','ランソプラゾール'],['酸分泌抑制薬','パリエット','ラベプラゾール'],['酸分泌抑制薬','ガスター','ファモチジン（H2RA）'],
  ['ピロリ除菌','ボノサップ','一次除菌（ボノプラザン＋AMPC＋CAM）'],['ピロリ除菌','ボノピオン','二次除菌（ボノプラザン＋AMPC＋MNZ）'],
  ['便秘薬・腸管洗浄','酸化マグネシウム','浸透圧性下剤'],['便秘薬・腸管洗浄','モビコール','ポリエチレングリコール'],['便秘薬・腸管洗浄','アミティーザ','ルビプロストン'],['便秘薬・腸管洗浄','リンゼス','リナクロチド'],['便秘薬・腸管洗浄','グーフィス','エロビキシバット'],['便秘薬・腸管洗浄','プルゼニド','センノシド（刺激性）'],['便秘薬・腸管洗浄','ラキソベロン','ピコスルファート（刺激性）'],['便秘薬・腸管洗浄','モビプレップ / ニフレック','腸管洗浄剤'],
@@ -571,6 +594,7 @@ let ntimer;
 app.addEventListener('change',e=>{if(e.target.id!=='bkfile'||!e.target.files[0])return;const f=e.target.files[0];f.text().then(txt=>{const v=parseBk(txt);if(!v){bkMsg='このファイルは読み込めませんでした。';render();return}bkPend=v;bkMsg='';render()})});
 app.addEventListener('input',e=>{const t=e.target;
  if(t.dataset.ti){const m=MP(curCC);if(t.dataset.ti==='n'&&sel){const n=m.nodes.find(x=>x.id===sel.id);if(n){n.t=t.value;const el=document.querySelector(`[data-nd="${sel.id}"]`);if(el)el.textContent=t.value||'メモ'}}else if(t.dataset.ti==='l'&&sel&&m.links[sel.i])m.links[sel.i].t=t.value;drawArrows();clearTimeout(ntimer);ntimer=setTimeout(save,700);return}
+ if(t.dataset.as){const a=t.dataset.as,k=t.dataset.ak;S.abxs=S.abxs||{};S.abxs[a]=Object.assign({},S.abxs[a],{[k]:t.value});t.closest('td').className=t.value.trim()?'ok':'todo';t.style.height='auto';t.style.height=t.scrollHeight+'px';const R=abxRows(),tot=R.length*3,dn=R.reduce((n,x)=>n+ABF.filter(([kk])=>(S.abxs[x[3]]||{})[kk]&&S.abxs[x[3]][kk].trim()).length,0);const h=document.querySelector('.absh span');if(h)h.textContent='埋まった項目 '+dn+' / '+tot;const bi=document.querySelector('.abs .bar i');if(bi)bi.style.width=(dn/tot*100)+'%';clearTimeout(ntimer);ntimer=setTimeout(save,700);return}
  if(t.dataset.em){eMemo=t.value;return}
  if(t.dataset.eidx){const e=S.endo[+t.dataset.eidx];if(e){e.m=t.value;clearTimeout(ntimer);ntimer=setTimeout(save,700)}return}
  if(t.dataset.cn){cf.name=t.value;return}
@@ -586,6 +610,7 @@ function render(){migNotes();rebuild();const v=location.hash.slice(1),did=H2ID[v
  const bk=document.getElementById('back');bk.hidden=!(['endo','dx','tx','cc','map','matome','notes','backup','emo'].includes(v)||did||tid);bk.textContent=tid?'← 治療':did?(from==='cc'?'← 主訴まとめ':from==='map'?'← 疾患マップ':from==='notes'?'← メモ一覧':'← 診断一覧'):(v==='map'||v==='cc')?'← ホーム':v==='notes'?(nBack==='dx'?'← 診断':'← ホーム'):v==='emo'?'← 内視鏡':'← ホーム';
  if(v!=='cc'){sel=null;linking=null}if(v!=='backup')bkPend=null;if(v!=='endo')eEdit=-1;
  app.innerHTML=v==='emo'?emoPage():v==='backup'?backupPage():v==='notes'?notesPage():tid?txDetail(tid):did?detail(did):(v==='matome'||v==='cc')?(location.replace('#map'),''):v==='map'?mapPage():v==='cc'?ccPage():v==='endo'?endo():v==='dx'?board(DX,S.dx,'診断','疾患をタップして、経験例と学んだことをまとめましょう。',true):v==='tx'?board(TX,S.tx,'治療','かかわった治療・処置をタップして、例数と学んだことを記録しましょう。'):home();
+ document.querySelectorAll('.abt textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'});
  const mpe=document.getElementById('mp');if(mpe){mapRO.disconnect();mapRO.observe(mpe);layoutMap();document.fonts&&document.fonts.ready.then(layoutMap)}
  const cv=document.getElementById('cv');if(cv){cvRO.disconnect();cvRO.observe(cv);drawArrows()}}
 app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){linking=null;sel={k:'l',i:+lk.dataset.li};setTools();return}
@@ -630,6 +655,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){l
  else if(t.dataset.cadd){const nm=cf.name.trim();if(!nm){toast('疾患名を入れてください');return}if(Object.values(ALL).includes(nm)){toast('同じ名前の疾患がすでにあります');return}
   const c={id:'x'+Date.now().toString(36),name:nm,k:cf.k,f:cf.f,u:cf.u};cf={open:false,name:'',k:'o',f:.5,u:.5};change(()=>{S.custom=S.custom||[];S.custom.push(c)},nm+'を追加しました')}
  else if(t.dataset.cdel){const id=t.dataset.cdel,nm=ALL[id];change(()=>{S.custom=(S.custom||[]).filter(c=>c.id!==id);delete S.dx[id];delete S.notes[id];Object.values(S.cc||{}).forEach(o=>delete o[id])},nm+'を削除しました');location.hash='dx'}
+ else if(t.dataset.abrow){const a=document.getElementById('abadd').value;change(()=>{S.abxRows=[...(S.abxRows||[]),a]},'表に追加しました')}
  else if(t.dataset.topic)showTopic(t.dataset.topic);
  else if(t.dataset.gen){const x=GEN[+t.dataset.gen],ta=document.getElementById('txn');if(ta){ta.value+=(ta.value&&!ta.value.endsWith('\n')?'\n':'')+x[1]+'（'+x[2]+'）：';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}));toast(x[1]+'をメモに追加しました')}}
  else if(t.dataset.drug){const x=DRUGS[+t.dataset.drug];abxF.drug=drugLabel(x);const i=document.getElementById('a-drug');if(i)i.value=abxF.drug;const dd=t.closest('details');if(dd)dd.open=false;document.getElementById('a-mg')?.focus()}
