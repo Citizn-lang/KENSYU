@@ -343,7 +343,7 @@ function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.10-42</p>`}
+ <p class="ver">バージョン 2026.12.10-43</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -457,7 +457,7 @@ function topicChips(){return `<div class="tpc"><span>📖 解説を読む</span>
 function showTopic(k){const t=TOPN[k];if(!t)return;const ov=document.createElement('div');ov.className='pov';ov.setAttribute('role','dialog');
  ov.innerHTML=`<div class="pbox tbox"><h3>${esc(t[1])}</h3><div class="tbody">${t[2]}</div><p class="tnote">研修用の要点メモです。投与量・適応・禁忌は、添付文書・最新のガイドライン・指導医で必ず確認してください。</p><div class="bkb" style="justify-content:center"><button class="addb" data-qx="1">閉じる</button></div></div>`;
  document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target===ov||e.target.closest('[data-qx]'))ov.remove()})}
-function genBlock(){return `${topicChips()}<details class="dref" style="margin:4px 0 14px"><summary>一般薬の一覧を見る（タップでメモに追加）</summary><div class="dtab">${[...new Set(GEN.map(x=>x[0]))].map(g=>`<h4>${esc(g)}</h4>${GEN.map((x,i)=>[x,i]).filter(([x])=>x[0]===g).map(([x,i])=>`<button class="drow g2" data-gen="${i}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}`).join('')}</div></details>`}
+function genBlock(){return `${admin?topicChips():''}<details class="dref" style="margin:4px 0 14px"><summary>一般薬の一覧を見る（タップでメモに追加）</summary><div class="dtab">${[...new Set(GEN.map(x=>x[0]))].map(g=>`<h4>${esc(g)}</h4>${GEN.map((x,i)=>[x,i]).filter(([x])=>x[0]===g).map(([x,i])=>`<button class="drow g2" data-gen="${i}"><b>${esc(x[1])}</b><span>${esc(x[2])}</span></button>`).join('')}`).join('')}</div></details>`}
 function txDetail(id){const c=S.tx[id]||0,n=(S.txn||{})[id]||{};
  return `<div class="det"><p class="lead" style="margin:0 0 4px">治療 ・ ${esc(TGRP[id])}</p><h2>${esc(ALL[id])}</h2>
  <div class="panel" style="margin-top:16px"><div class="cnt"><button data-tm="${id}" aria-label="1例減らす">−</button><strong>${c}</strong><span>例 経験</span><button class="pl" data-tp="${id}" aria-label="1例追加">＋</button></div>
