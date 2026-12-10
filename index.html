@@ -329,17 +329,17 @@ const cnt=(t,r)=>S.endo.filter(e=>e.t===t&&(!r||e.r===r)).length;
 const done=(list,obj)=>{const ids=list.flatMap(g=>g[1].map(x=>x[0]));return [ids.filter(i=>obj[i]>0).length,ids.length]};
 const icon=p=>`<svg viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round">${p}</svg>`;
 function home(){const [a,b]=done(DX,S.dx),[c,d]=done(TX,S.tx);
- return `<h2>今日も一例ずつ。</h2><p class="lead">経験した検査・疾患・治療を記録して、まとめで整理します。</p>
+ return `<h2>今日も一例ずつ。</h2><p class="lead">経験した検査・疾患・治療を記録して、疾患マップと勉強まとめで振り返ります。</p>
  <div class="home">
  <button class="tile" data-go="endo">${icon('<path d="M15 85 C15 40 50 60 55 30 S85 15 85 15"/><circle cx="85" cy="15" r="6"/>')}<b>内視鏡</b><span><span class="big">${S.endo.length}</span><small> 件</small><br><small>上部 ${cnt('up')} ・ 下部 ${cnt('lo')}</small></span></button>
  <button class="tile" data-go="dx">${icon('<rect x="20" y="15" width="60" height="75" rx="8"/><path d="M35 40h30M35 55h30M35 70h18"/>')}<b>診断</b><span><span class="big">${a}</span><small> / ${b} 疾患</small><br><small>疾患を記録</small></span></button>
  <button class="tile" data-go="tx">${icon('<path d="M30 70 70 30M45 85 85 45 55 15 15 55z"/>')}<b>治療</b><span><span class="big">${c}</span><small> / ${d} 項目</small><br><small>処置を記録</small></span></button>
  </div>
- <div class="mrow" style="margin-top:14px"><button class="tile mat" data-go="matome">${icon('<rect x="12" y="12" width="32" height="32" rx="6"/><rect x="56" y="12" width="32" height="32" rx="6"/><rect x="12" y="56" width="76" height="32" rx="6"/>')}<b>まとめ</b><span><small>疾患マップ ・ 主訴まとめ</small></span></button><button class="tile mat stdy" data-go="notes">${icon('<path d="M20 15h45a15 15 0 0 1 15 15v55H35a15 15 0 0 1-15-15z"/><path d="M35 35h30M35 50h30M35 65h18"/>')}<b>勉強まとめ</b><span><span class="big">${Object.keys(S.notes).filter(d=>GRP[d]&&hasNote(d)).length}</span><small> 件の疾患メモ</small></span></button></div>
+ <div class="mrow" style="margin-top:14px"><button class="tile mat" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患を経験</small><br><small>頻度 × 緊急性</small></span></button><button class="tile mat stdy" data-go="notes">${icon('<path d="M20 15h45a15 15 0 0 1 15 15v55H35a15 15 0 0 1-15-15z"/><path d="M35 35h30M35 50h30M35 65h18"/>')}<b>勉強まとめ</b><span><span class="big">${Object.keys(S.notes).filter(d=>GRP[d]&&hasNote(d)).length}</span><small> 件の疾患メモ</small></span></button></div>
  ${cloud?`<div class="panel cloudb"><b>Claudeのクラウドに、以前の記録が残っています</b><span>今後の記録はこの端末の中だけに保存します。以前の記録をこの端末に取り込むか、そのまま削除してください。</span><div class="bkb"><button class="addb" data-cl="take">この端末に取り込んで削除</button><button class="chip" data-cl="del">取り込まずに削除</button></div></div>`:''}
  <div class="exrow">${admin?'<button class="chip" data-go="backup">記録のバックアップ（書き出し・読み込み）</button>':''}${admin?'<button class="chip" data-qr="1">このアプリを紹介（QRコード）</button>':''}</div>
  <p class="priv">🔒 記録はこの端末の中だけに保存され、外部には送信されません。患者さんの氏名・ID・生年月日など、個人が特定できる情報は書かないでください。</p>
- <p class="ver">バージョン 2026.12.10-37</p>`}
+ <p class="ver">バージョン 2026.12.10-38</p>`}
 function matome(){return `<h2>まとめ</h2><p class="lead">経験した症例を、2つの方法で整理できます。</p><div class="home two">
  <button class="tile sm" data-go="map">${icon('<path d="M15 10v75h75"/><circle cx="40" cy="55" r="6"/><circle cx="62" cy="35" r="6"/><circle cx="75" cy="65" r="6"/>')}<b>疾患マップ</b><span><span class="big">${Object.keys(FREQ).filter(d=>(S.dx[d]||0)>0).length}</span><small> 疾患</small><br><small>頻度 × 緊急性</small></span></button>
  <button class="tile sm" data-go="cc">${icon('<path d="M15 20h70M15 50h45M15 80h25"/><circle cx="78" cy="68" r="12"/>')}<b>主訴まとめ</b><span><span class="big">${CC.filter(([c])=>members(c).length).length}</span><small> / ${CC.length} 主訴</small><br><small>矢印で鑑別の流れ</small></span></button>
@@ -562,9 +562,9 @@ app.addEventListener('input',e=>{const t=e.target;
  const st=document.getElementById('nstat');if(st)st.textContent='入力中…';
  clearTimeout(ntimer);ntimer=setTimeout(()=>{save();const st=document.getElementById('nstat');if(st)st.textContent='保存しました（'+today()+'）'},700)});
 function render(){migNotes();rebuild();const v=location.hash.slice(1),did=H2ID[v],tid=H2T[v];
- const bk=document.getElementById('back');bk.hidden=!(['endo','dx','tx','cc','map','matome','notes','backup','emo'].includes(v)||did||tid);bk.textContent=tid?'← 治療':did?(from==='cc'?'← 主訴まとめ':from==='map'?'← 疾患マップ':from==='notes'?'← メモ一覧':'← 診断一覧'):(v==='map'||v==='cc')?'← まとめ':v==='notes'?(nBack==='dx'?'← 診断':'← ホーム'):v==='emo'?'← 内視鏡':'← ホーム';
+ const bk=document.getElementById('back');bk.hidden=!(['endo','dx','tx','cc','map','matome','notes','backup','emo'].includes(v)||did||tid);bk.textContent=tid?'← 治療':did?(from==='cc'?'← 主訴まとめ':from==='map'?'← 疾患マップ':from==='notes'?'← メモ一覧':'← 診断一覧'):(v==='map'||v==='cc')?'← ホーム':v==='notes'?(nBack==='dx'?'← 診断':'← ホーム'):v==='emo'?'← 内視鏡':'← ホーム';
  if(v!=='cc'){sel=null;linking=null}if(v!=='backup')bkPend=null;if(v!=='endo')eEdit=-1;
- app.innerHTML=v==='emo'?emoPage():v==='backup'?backupPage():v==='notes'?notesPage():tid?txDetail(tid):did?detail(did):v==='matome'?matome():v==='map'?mapPage():v==='cc'?ccPage():v==='endo'?endo():v==='dx'?board(DX,S.dx,'診断','疾患をタップして、経験例と学んだことをまとめましょう。',true):v==='tx'?board(TX,S.tx,'治療','かかわった治療・処置をタップして、例数と学んだことを記録しましょう。'):home();
+ app.innerHTML=v==='emo'?emoPage():v==='backup'?backupPage():v==='notes'?notesPage():tid?txDetail(tid):did?detail(did):(v==='matome'||v==='cc')?(location.replace('#map'),''):v==='map'?mapPage():v==='cc'?ccPage():v==='endo'?endo():v==='dx'?board(DX,S.dx,'診断','疾患をタップして、経験例と学んだことをまとめましょう。',true):v==='tx'?board(TX,S.tx,'治療','かかわった治療・処置をタップして、例数と学んだことを記録しましょう。'):home();
  const mpe=document.getElementById('mp');if(mpe){mapRO.disconnect();mapRO.observe(mpe);layoutMap();document.fonts&&document.fonts.ready.then(layoutMap)}
  const cv=document.getElementById('cv');if(cv){cvRO.disconnect();cvRO.observe(cv);drawArrows()}}
 app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){linking=null;sel={k:'l',i:+lk.dataset.li};setTools();return}
@@ -617,7 +617,7 @@ app.addEventListener('click',e=>{const lk=e.target.closest('[data-li]');if(lk){l
  else if(t.dataset.abdel){const i=+t.dataset.abdel;change(()=>{S.abx.splice(i,1);S.tx.abx=Math.max(0,(S.tx.abx||0)-1)},'症例を削除しました')}
  else if(t.dataset.stamp){const ta=document.getElementById('txn');if(ta){const d=today().replace(/-/g,'/'),pre=ta.value&&!ta.value.endsWith('\n')?'\n':'';ta.value+=pre+(ta.value?'\n':'')+'【'+d+'】';ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}}});
 let tt=[];document.getElementById('ttl').addEventListener('click',()=>{const n=Date.now();tt=tt.filter(x=>n-x<3000);tt.push(n);if(tt.length>=5){tt=[];admin=!admin;try{admin?localStorage.setItem('gi-admin','1'):localStorage.removeItem('gi-admin')}catch(e){}render();toast(admin?'指導医モード：QRコードボタンを表示しました':'指導医モードを解除しました')}});
-document.getElementById('back').onclick=()=>{const v=location.hash.slice(1);location.hash=v==='emo'?'endo':v==='notes'?(nBack==='dx'?'dx':''):H2T[v]?'tx':H2ID[v]?from:(v==='map'||v==='cc')?'matome':''};
+document.getElementById('back').onclick=()=>{const v=location.hash.slice(1);location.hash=v==='emo'?'endo':v==='notes'?(nBack==='dx'?'dx':''):H2T[v]?'tx':H2ID[v]?from:(v==='map'||v==='cc')?'':''};
 const DEFS={ge:[.45,.05,.2,.45,.8],ileus:[.6,0,.6,.2,.7],inf:[.45,.25,.3,.6,.8],isch:[.6,.55,.4,.25,.85],divi:[.6,.05,.4,.7,.7],rect:[.1,.75,.5,.1,.6],
  ulc:[.35,.8,.85,.05,.8],ev:[.1,.95,.95,.05,.95],divb:[.05,.8,.6,.05,.85],ac_e:[.15,.15,.3,.05,.1],ac_g:[.3,.3,.3,.05,.1],ac_c:[.25,.35,.3,.05,.1],
  ec_e:[.02,.02,.1,0,.05],ec_g:[.04,.04,.1,0,.05],ec_c:[.03,.06,.1,0,.05],uc:[.35,.55,.35,.35,.35],cd:[.5,.2,.3,.45,.25],
